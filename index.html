@@ -2,20 +2,23 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MoonPay Mission Control — AI Prompt Competition</title>
   <style>
     :root {
       --bg-deep: #06040d;
-      --bg-card: rgba(18, 13, 36, 0.82);
+      --bg-card: rgba(18, 13, 36, 0.85);
       --bg-card-solid: #120d24;
       --purple-primary: #7D00FF;
       --purple-glow: rgba(125, 0, 255, 0.55);
       --purple-soft: rgba(125, 0, 255, 0.18);
       --pink-retro: #ff6ec7;
       --cyan-accent: #00f0ff;
+      --green-crypto: #14f195;
+      --red-loss: #ff5c7c;
+      --amber-net: #fbbf24;
       --text-main: #ffffff;
-      --text-muted: #b5add4;
+      --text-muted: #c2badc;
       --border-glow: rgba(125, 0, 255, 0.45);
       --font-rounded: ui-rounded, 'SF Pro Rounded', 'Nunito', 'Quicksand', 'Segoe UI', system-ui, -apple-system, sans-serif;
       --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
@@ -29,12 +32,15 @@
     }
 
     html, body {
+      width: 100%;
+      max-width: 100%;
       min-height: 100%;
       background-color: var(--bg-deep);
       color: var(--text-main);
       font-family: var(--font-rounded);
       overflow-x: hidden;
-      line-height: 1.45;
+      line-height: 1.48;
+      -webkit-text-size-adjust: 100%;
     }
 
     /* Animated Starfield & Retro Synthwave Terrain */
@@ -69,12 +75,20 @@
     .app-shell {
       position: relative;
       z-index: 1;
+      width: 100%;
       max-width: 780px;
       margin: 0 auto;
-      padding: 14px 16px 92px;
+      padding: 12px 12px 84px;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      overflow-x: clip;
+    }
+
+    @media (min-width: 480px) {
+      .app-shell {
+        padding: 16px 16px 92px;
+      }
     }
 
     /* Top HUD (Inspired by Reference Image) */
@@ -82,26 +96,28 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 10px 14px;
-      background: rgba(14, 10, 28, 0.85);
+      gap: 6px;
+      padding: 8px 12px;
+      background: rgba(14, 10, 28, 0.88);
       border: 1px solid var(--border-glow);
       border-radius: 18px;
       backdrop-filter: blur(12px);
       box-shadow: 0 0 24px rgba(125, 0, 255, 0.22);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
+      min-width: 0;
     }
 
     .hud-left {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
     .pixel-hearts {
       display: flex;
       align-items: center;
-      gap: 3px;
+      gap: 2px;
       color: #ff79c6;
       filter: drop-shadow(0 0 6px rgba(255, 110, 199, 0.7));
     }
@@ -110,46 +126,91 @@
       font-family: var(--font-mono);
       font-size: 11px;
       font-weight: 800;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.05em;
       color: #e9d8fd;
       text-transform: uppercase;
+      white-space: nowrap;
     }
 
     .hud-right {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 6px;
+      min-width: 0;
     }
 
     .xp-pill {
       background: linear-gradient(135deg, rgba(125, 0, 255, 0.35), rgba(255, 110, 199, 0.25));
       border: 1px solid rgba(196, 145, 255, 0.5);
-      padding: 4px 10px;
+      padding: 6px 10px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 800;
-      display: flex;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 0 12px rgba(125, 0, 255, 0.35);
+      white-space: nowrap;
+      min-height: 36px;
+    }
+
+    .profile-hud-btn {
+      appearance: none;
+      background: linear-gradient(135deg, #7D00FF 0%, #9d4edd 100%);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+      padding: 0 12px;
+      min-height: 44px;
+      border-radius: 999px;
+      font-family: var(--font-rounded);
+      font-size: 12.5px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
       align-items: center;
       gap: 5px;
-      box-shadow: 0 0 12px rgba(125, 0, 255, 0.35);
+      box-shadow: 0 0 14px var(--purple-glow);
+      transition: transform 0.16s ease, box-shadow 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .profile-hud-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 20px rgba(168, 85, 247, 0.85);
+    }
+
+    .profile-hud-btn:active {
+      transform: scale(0.96);
     }
 
     .battery-icon {
-      display: inline-flex;
+      display: none;
       align-items: center;
       gap: 2px;
+    }
+
+    @media (min-width: 480px) {
+      .battery-icon {
+        display: inline-flex;
+      }
     }
 
     /* Navigation Tabs */
     .nav-tabs {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      background: rgba(14, 10, 28, 0.8);
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: rgba(14, 10, 28, 0.85);
       padding: 6px;
       border-radius: 18px;
       border: 1px solid rgba(125, 0, 255, 0.32);
-      margin-bottom: 18px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 620px) {
+      .nav-tabs {
+        grid-template-columns: repeat(6, 1fr);
+      }
     }
 
     .nav-btn {
@@ -159,15 +220,18 @@
       color: var(--text-muted);
       font-family: var(--font-rounded);
       font-weight: 800;
-      font-size: 13px;
-      padding: 10px 12px;
+      font-size: 12px;
+      min-height: 46px;
+      padding: 8px 6px;
       border-radius: 13px;
       cursor: pointer;
       transition: all 0.22s ease;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
+      text-align: center;
+      line-height: 1.15;
     }
 
     .nav-btn:hover {
@@ -186,10 +250,12 @@
       background: var(--bg-card);
       border: 1px solid var(--border-glow);
       border-radius: 24px;
-      padding: 22px 18px;
+      padding: 20px 15px;
       backdrop-filter: blur(14px);
       box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55), inset 0 0 24px rgba(125, 0, 255, 0.12);
       animation: fadeSlideIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      width: 100%;
+      min-width: 0;
     }
 
     @media (min-width: 600px) {
@@ -209,10 +275,10 @@
       }
     }
 
-    /* Retro Landing Hero (Matches Attached Reference Aesthetic) */
+    /* Retro Landing Hero */
     .landing-hero {
       text-align: center;
-      padding: 28px 18px 30px;
+      padding: 26px 14px 28px;
       position: relative;
       overflow: hidden;
     }
@@ -221,7 +287,7 @@
       font-family: var(--font-mono);
       font-size: 12px;
       font-weight: 800;
-      letter-spacing: 0.18em;
+      letter-spacing: 0.16em;
       color: #ffb3e6;
       text-shadow: 0 0 10px rgba(255, 110, 199, 0.75);
       margin-bottom: 8px;
@@ -229,9 +295,9 @@
     }
 
     .retro-title {
-      font-size: clamp(28px, 7.5vw, 48px);
+      font-size: clamp(26px, 7.6vw, 48px);
       font-weight: 900;
-      line-height: 1.05;
+      line-height: 1.06;
       letter-spacing: -0.02em;
       text-transform: uppercase;
       background: linear-gradient(180deg, #ffffff 10%, #e5b8ff 52%, #7D00FF 100%);
@@ -239,6 +305,7 @@
       -webkit-text-fill-color: transparent;
       filter: drop-shadow(0 4px 16px rgba(125, 0, 255, 0.65));
       margin-bottom: 12px;
+      word-break: break-word;
     }
 
     .retro-stars {
@@ -280,7 +347,7 @@
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 12px;
+      gap: 10px;
     }
 
     /* Buttons */
@@ -290,8 +357,9 @@
       border-radius: 16px;
       font-family: var(--font-rounded);
       font-weight: 800;
-      font-size: 15px;
-      padding: 13px 22px;
+      font-size: 14.5px;
+      min-height: 46px;
+      padding: 12px 18px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -328,6 +396,21 @@
       background: rgba(125, 0, 255, 0.32);
     }
 
+    .btn-danger-soft {
+      background: rgba(255, 92, 124, 0.14);
+      color: #ff9eb2;
+      border: 1px solid rgba(255, 92, 124, 0.45);
+      min-height: 44px;
+      padding: 10px 14px;
+      font-size: 13px;
+      border-radius: 14px;
+    }
+
+    .btn-danger-soft:hover {
+      background: rgba(255, 92, 124, 0.26);
+      color: #fff;
+    }
+
     .btn-x {
       background: #14171a;
       color: #fff;
@@ -354,10 +437,11 @@
     }
 
     .mini-panel {
-      background: rgba(13, 9, 27, 0.78);
+      background: rgba(13, 9, 27, 0.82);
       border: 1px solid rgba(125, 0, 255, 0.35);
       border-radius: 18px;
       padding: 14px 16px;
+      min-width: 0;
     }
 
     .mini-panel-title {
@@ -389,15 +473,262 @@
     }
 
     .badge-chip.locked {
-      opacity: 0.45;
+      opacity: 0.5;
       background: rgba(255, 255, 255, 0.05);
       border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    /* =========================================================
+       MODALS (PROFILE POPUP & INTRO TUTORIAL)
+       ========================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 2, 12, 0.85);
+      backdrop-filter: blur(10px);
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      overflow-y: auto;
+      animation: fadeOverlay 0.2s ease;
+    }
+
+    @keyframes fadeOverlay {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .profile-modal {
+      width: 100%;
+      max-width: 490px;
+      background: radial-gradient(circle at top right, rgba(125, 0, 255, 0.34), rgba(14, 10, 29, 0.98) 68%);
+      border: 2px solid #9d4edd;
+      border-radius: 26px;
+      padding: 20px 16px;
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.78), 0 0 36px rgba(125, 0, 255, 0.45);
+      position: relative;
+      animation: fadeSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    @media (min-width: 520px) {
+      .profile-modal {
+        padding: 26px 24px;
+      }
+    }
+
+    .modal-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .modal-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .profile-avatar-ring {
+      width: 46px;
+      height: 46px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #7D00FF, #ff6ec7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 23px;
+      box-shadow: 0 0 18px var(--purple-glow);
+      flex-shrink: 0;
+    }
+
+    .modal-title {
+      font-size: 19px;
+      font-weight: 900;
+      line-height: 1.15;
+    }
+
+    .modal-sub {
+      font-size: 12px;
+      font-weight: 800;
+      color: #d8b4fe;
+    }
+
+    .modal-close-btn {
+      appearance: none;
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      border: 1px solid rgba(183, 124, 255, 0.45);
+      background: rgba(255, 255, 255, 0.06);
+      color: #ffffff;
+      font-size: 17px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.18s ease;
+    }
+
+    .modal-close-btn:hover {
+      background: rgba(125, 0, 255, 0.35);
+    }
+
+    .level-banner-box {
+      background: rgba(11, 7, 24, 0.8);
+      border: 1px solid rgba(168, 85, 247, 0.48);
+      border-radius: 18px;
+      padding: 13px 14px;
+      margin-bottom: 14px;
+    }
+
+    .level-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+      font-size: 12.5px;
+      font-weight: 900;
+    }
+
+    .level-pill {
+      background: var(--purple-primary);
+      color: #fff;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      box-shadow: 0 0 12px var(--purple-glow);
+    }
+
+    .profile-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .profile-stat-card {
+      background: rgba(11, 7, 24, 0.78);
+      border: 1px solid rgba(125, 0, 255, 0.35);
+      border-radius: 16px;
+      padding: 11px 12px;
+      min-width: 0;
+    }
+
+    .profile-stat-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .profile-stat-val {
+      font-size: 14px;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .profile-badges-box {
+      background: rgba(11, 7, 24, 0.78);
+      border: 1px solid rgba(125, 0, 255, 0.35);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+
+    .profile-modal-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 460px) {
+      .profile-modal-actions {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    /* Intro Tutorial Slide Styling */
+    .tutorial-slide-body {
+      text-align: center;
+      padding: 8px 4px 6px;
+    }
+
+    .tutorial-icon-orb {
+      width: 84px;
+      height: 84px;
+      margin: 4px auto 16px;
+      border-radius: 26px;
+      background: linear-gradient(135deg, rgba(125, 0, 255, 0.45), rgba(255, 110, 199, 0.28));
+      border: 1.5px solid rgba(216, 180, 254, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      box-shadow: 0 0 28px var(--purple-glow);
+    }
+
+    .tutorial-heading {
+      font-size: clamp(21px, 5.5vw, 26px);
+      font-weight: 900;
+      margin-bottom: 10px;
+      line-height: 1.2;
+    }
+
+    .tutorial-copy {
+      font-size: 14.5px;
+      color: #e4ddf7;
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+
+    .tutorial-dots {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .tutorial-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      transition: all 0.25s ease;
+    }
+
+    .tutorial-dot.active {
+      width: 28px;
+      background: #c084fc;
+      box-shadow: 0 0 12px var(--purple-glow);
+    }
+
+    .tutorial-nav-row {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 10px;
     }
 
     /* Quiz Module */
     .quiz-start-box {
       text-align: center;
-      padding: 12px 4px;
+      padding: 10px 4px;
     }
 
     .quiz-pill {
@@ -406,14 +737,14 @@
       border-radius: 999px;
       background: rgba(125, 0, 255, 0.25);
       border: 1px solid rgba(162, 57, 255, 0.55);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
       color: #e4c7ff;
       margin-bottom: 12px;
     }
 
     .quiz-hook {
-      font-size: clamp(24px, 6.2vw, 34px);
+      font-size: clamp(23px, 6.2vw, 34px);
       font-weight: 900;
       line-height: 1.15;
       margin-bottom: 12px;
@@ -478,11 +809,12 @@
 
     .option-btn {
       width: 100%;
+      min-height: 52px;
       text-align: left;
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid rgba(125, 0, 255, 0.38);
       border-radius: 16px;
-      padding: 14px 16px;
+      padding: 13px 14px;
       color: #fff;
       font-family: var(--font-rounded);
       font-size: 15px;
@@ -578,16 +910,16 @@
     }
 
     .calc-sub {
-      font-size: 13px;
+      font-size: 13.5px;
       color: var(--text-muted);
     }
 
     /* Result Card */
     .result-card {
       border: 2px solid #9d4edd;
-      background: radial-gradient(circle at top right, rgba(125, 0, 255, 0.34), rgba(14, 10, 29, 0.94) 65%);
+      background: radial-gradient(circle at top right, rgba(125, 0, 255, 0.34), rgba(14, 10, 29, 0.96) 65%);
       border-radius: 24px;
-      padding: 22px 18px;
+      padding: 22px 16px;
       position: relative;
       overflow: hidden;
     }
@@ -637,7 +969,7 @@
 
     .result-name {
       text-align: center;
-      font-size: clamp(24px, 6.5vw, 32px);
+      font-size: clamp(23px, 6.5vw, 32px);
       font-weight: 900;
       margin-bottom: 8px;
     }
@@ -670,9 +1002,15 @@
 
     .matchup-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr;
       gap: 10px;
       margin-bottom: 20px;
+    }
+
+    @media (min-width: 440px) {
+      .matchup-grid {
+        grid-template-columns: 1fr 1fr;
+      }
     }
 
     .matchup-box {
@@ -713,25 +1051,1222 @@
       }
     }
 
+    /* =========================================================
+       FEE EXPLORER TAB STYLES
+       ========================================================= */
+    .fee-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .fee-title {
+      font-size: clamp(22px, 6vw, 32px);
+      font-weight: 900;
+      line-height: 1.15;
+      margin-bottom: 6px;
+    }
+
+    .fee-title span {
+      color: #c285ff;
+      text-shadow: 0 0 18px var(--purple-glow);
+    }
+
+    .fee-subtitle {
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .fee-controls-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .control-box {
+      background: rgba(11, 7, 24, 0.72);
+      border: 1px solid rgba(125, 0, 255, 0.35);
+      border-radius: 18px;
+      padding: 15px 14px;
+    }
+
+    .amount-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .control-label {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .amount-input-wrap {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(125, 0, 255, 0.18);
+      border: 1.5px solid rgba(178, 118, 255, 0.65);
+      border-radius: 14px;
+      padding: 4px 12px;
+      min-height: 44px;
+      box-shadow: 0 0 16px rgba(125, 0, 255, 0.25);
+    }
+
+    .amount-prefix {
+      font-size: 18px;
+      font-weight: 900;
+      color: #d8b4fe;
+      margin-right: 4px;
+    }
+
+    .amount-number-input {
+      width: 90px;
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-family: var(--font-rounded);
+      font-size: 19px;
+      font-weight: 900;
+      text-align: right;
+      outline: none;
+      min-height: 36px;
+    }
+
+    .amount-number-input::-webkit-inner-spin-button,
+    .amount-number-input::-webkit-outer-spin-button {
+      opacity: 1;
+    }
+
+    .fee-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      outline: none;
+      cursor: pointer;
+      margin: 8px 0 10px;
+    }
+
+    .fee-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ffffff, #d8b4fe);
+      border: 3px solid #7D00FF;
+      box-shadow: 0 0 16px var(--purple-glow);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .fee-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    .fee-slider::-moz-range-thumb {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ffffff, #d8b4fe);
+      border: 3px solid #7D00FF;
+      box-shadow: 0 0 16px var(--purple-glow);
+      cursor: pointer;
+    }
+
+    .slider-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .method-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .method-btn {
+      appearance: none;
+      border: 1px solid rgba(125, 0, 255, 0.4);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      font-family: var(--font-rounded);
+      font-size: 13.5px;
+      font-weight: 800;
+      min-height: 54px;
+      padding: 10px 8px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .method-btn span.rate-sub {
+      font-size: 11px;
+      font-weight: 700;
+      opacity: 0.9;
+    }
+
+    .method-btn:hover {
+      background: rgba(125, 0, 255, 0.18);
+      color: #fff;
+    }
+
+    .method-btn.active {
+      background: linear-gradient(135deg, rgba(125, 0, 255, 0.55), rgba(162, 57, 255, 0.35));
+      border-color: #c084fc;
+      color: #fff;
+      box-shadow: 0 0 18px rgba(125, 0, 255, 0.42);
+    }
+
+    .big-receive-box {
+      text-align: center;
+      background: radial-gradient(circle at top, rgba(125, 0, 255, 0.28), rgba(12, 8, 26, 0.9));
+      border: 1.5px solid rgba(168, 85, 247, 0.55);
+      border-radius: 20px;
+      padding: 18px 14px;
+      margin-bottom: 18px;
+    }
+
+    .big-receive-label {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #d8b4fe;
+      margin-bottom: 4px;
+    }
+
+    .big-receive-number {
+      font-size: clamp(22px, 6vw, 34px);
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 0 20px rgba(20, 241, 149, 0.38);
+      margin-bottom: 8px;
+      line-height: 1.18;
+    }
+
+    .big-receive-number .crypto-hl {
+      color: var(--green-crypto);
+    }
+
+    .funny-quip {
+      display: inline-block;
+      background: rgba(255, 110, 199, 0.14);
+      border: 1px solid rgba(255, 110, 199, 0.35);
+      color: #ffc2ea;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 7px 13px;
+      border-radius: 16px;
+    }
+
+    .stacked-section {
+      margin-bottom: 20px;
+    }
+
+    .stacked-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .stacked-track {
+      width: 100%;
+      height: 22px;
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      border: 1px solid rgba(125, 0, 255, 0.4);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    .stacked-seg {
+      height: 100%;
+      transition: width 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .seg-crypto {
+      background: linear-gradient(90deg, #10b981, #14f195);
+    }
+
+    .seg-service {
+      background: linear-gradient(90deg, #7D00FF, #c084fc);
+    }
+
+    .seg-network {
+      background: linear-gradient(90deg, #f59e0b, #fbbf24);
+    }
+
+    .visual-breakdown-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 560px) {
+      .visual-breakdown-grid {
+        grid-template-columns: 190px 1fr;
+      }
+    }
+
+    .donut-box {
+      position: relative;
+      width: 176px;
+      height: 176px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .donut-svg {
+      width: 176px;
+      height: 176px;
+      transform: rotate(-90deg);
+      overflow: visible;
+    }
+
+    .donut-ring-bg {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.08);
+      stroke-width: 18;
+    }
+
+    .donut-segment {
+      fill: none;
+      stroke-width: 18;
+      stroke-linecap: butt;
+      transition: stroke-dasharray 0.45s cubic-bezier(0.22, 1, 0.36, 1), stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .donut-center-text {
+      position: absolute;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .donut-center-pct {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--green-crypto);
+      line-height: 1.1;
+    }
+
+    .donut-center-sub {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .legend-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(11, 7, 24, 0.72);
+      border: 1px solid rgba(125, 0, 255, 0.28);
+      border-radius: 14px;
+      padding: 11px 13px;
+    }
+
+    .legend-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .legend-right {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .legend-pct {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-left: 3px;
+    }
+
+    .example-note {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    /* =========================================================
+       PRACTICE WALLET (SIMULATION) TAB STYLES
+       ========================================================= */
+    .sim-banner {
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 191, 36, 0.16),
+        rgba(255, 191, 36, 0.16) 10px,
+        rgba(125, 0, 255, 0.22) 10px,
+        rgba(125, 0, 255, 0.22) 20px
+      );
+      border: 2px solid #fbbf24;
+      color: #fef08a;
+      border-radius: 16px;
+      padding: 10px 12px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      box-shadow: 0 0 20px rgba(251, 191, 36, 0.25);
+      margin-bottom: 18px;
+    }
+
+    .wallet-top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .wallet-title {
+      font-size: clamp(22px, 5.8vw, 30px);
+      font-weight: 900;
+      line-height: 1.15;
+    }
+
+    .wallet-title span {
+      color: #c285ff;
+      text-shadow: 0 0 18px var(--purple-glow);
+    }
+
+    .event-card {
+      background: linear-gradient(135deg, rgba(125, 0, 255, 0.34), rgba(255, 110, 199, 0.22));
+      border: 1.5px solid #ff6ec7;
+      border-radius: 18px;
+      padding: 13px 14px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      box-shadow: 0 0 22px rgba(255, 110, 199, 0.25);
+      animation: fadeSlideIn 0.35s ease;
+    }
+
+    .event-badge {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #ffb8e6;
+      margin-bottom: 2px;
+    }
+
+    .event-headline {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .event-timer-pill {
+      flex-shrink: 0;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: rgba(9, 6, 20, 0.72);
+      border: 1px solid rgba(255, 110, 199, 0.45);
+      color: #ffd6f0;
+    }
+
+    .portfolio-summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    @media (min-width: 560px) {
+      .portfolio-summary-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .stat-tile {
+      background: rgba(11, 7, 24, 0.78);
+      border: 1px solid rgba(125, 0, 255, 0.36);
+      border-radius: 16px;
+      padding: 12px 12px;
+      min-width: 0;
+    }
+
+    .stat-tile.full-span-mobile {
+      grid-column: span 2;
+    }
+
+    @media (min-width: 560px) {
+      .stat-tile.full-span-mobile {
+        grid-column: span 1;
+      }
+    }
+
+    .stat-tile-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-tile-value {
+      font-family: var(--font-mono);
+      font-size: 17px;
+      font-weight: 900;
+      color: #ffffff;
+      word-break: break-word;
+    }
+
+    .pnl-pos {
+      color: var(--green-crypto);
+    }
+
+    .pnl-neg {
+      color: var(--red-loss);
+    }
+
+    .section-subhead {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: #d8b4fe;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .market-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    @media (min-width: 580px) {
+      .market-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .asset-card {
+      background: rgba(11, 7, 24, 0.82);
+      border: 1px solid rgba(125, 0, 255, 0.38);
+      border-radius: 18px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .asset-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .asset-id {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 900;
+      font-size: 14px;
+    }
+
+    .asset-delta {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .delta-up {
+      background: rgba(20, 241, 149, 0.14);
+      color: var(--green-crypto);
+    }
+
+    .delta-down {
+      background: rgba(255, 92, 124, 0.16);
+      color: var(--red-loss);
+    }
+
+    .asset-price-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .asset-price {
+      font-family: var(--font-mono);
+      font-size: 17px;
+      font-weight: 900;
+      color: #fff;
+    }
+
+    .sparkline-svg {
+      width: 100%;
+      height: 36px;
+      display: block;
+      overflow: visible;
+    }
+
+    .trade-box {
+      background: rgba(11, 7, 24, 0.78);
+      border: 1px solid rgba(125, 0, 255, 0.42);
+      border-radius: 20px;
+      padding: 15px 14px;
+      margin-bottom: 20px;
+    }
+
+    .trade-mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 4px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
+
+    .trade-mode-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-rounded);
+      font-size: 13.5px;
+      font-weight: 800;
+      min-height: 44px;
+      padding: 8px 6px;
+      border-radius: 11px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .trade-mode-btn.active {
+      background: var(--purple-primary);
+      color: #fff;
+      box-shadow: 0 0 14px var(--purple-glow);
+    }
+
+    .trade-form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    @media (min-width: 520px) {
+      .trade-form-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .trade-form-grid .span-desktop-2 {
+        grid-column: span 2;
+      }
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .form-field label {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .sim-select, .sim-input {
+      width: 100%;
+      min-height: 46px;
+      background: rgba(24, 17, 48, 0.92);
+      border: 1.5px solid rgba(162, 57, 255, 0.55);
+      border-radius: 13px;
+      color: #fff;
+      font-family: var(--font-rounded);
+      font-size: 15px;
+      font-weight: 800;
+      padding: 10px 12px;
+      outline: none;
+    }
+
+    .sim-select:focus, .sim-input:focus {
+      border-color: #d8b4fe;
+      box-shadow: 0 0 14px rgba(125, 0, 255, 0.45);
+    }
+
+    .quick-pct-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .quick-chip {
+      appearance: none;
+      border: 1px solid rgba(162, 57, 255, 0.45);
+      background: rgba(125, 0, 255, 0.16);
+      color: #e9d5ff;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
+      min-height: 44px;
+      min-width: 54px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .quick-chip:hover {
+      background: rgba(125, 0, 255, 0.35);
+      color: #fff;
+    }
+
+    .trade-preview-line {
+      font-size: 13px;
+      font-weight: 700;
+      color: #d8b4fe;
+      background: rgba(125, 0, 255, 0.14);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .holdings-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .holding-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(11, 7, 24, 0.72);
+      border: 1px solid rgba(125, 0, 255, 0.28);
+      border-radius: 14px;
+      padding: 11px 13px;
+    }
+
+    .holding-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .holding-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: rgba(125, 0, 255, 0.24);
+      border: 1px solid rgba(183, 124, 255, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .holding-name {
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .holding-units {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .holding-right {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    /* =========================================================
+       SCAM DETECTIVE TAB STYLES (SWIPE-CARD GAME)
+       ========================================================= */
+    .detective-header {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .detective-title {
+      font-size: clamp(23px, 6vw, 32px);
+      font-weight: 900;
+      line-height: 1.15;
+      margin-bottom: 6px;
+    }
+
+    .detective-title span {
+      color: #c285ff;
+      text-shadow: 0 0 18px var(--purple-glow);
+    }
+
+    .detective-status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .swipe-stage {
+      position: relative;
+      min-height: 260px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 12px 0 18px;
+      touch-action: pan-y;
+      user-select: none;
+      overflow: hidden;
+      padding: 4px 2px;
+    }
+
+    .swipe-card {
+      width: 100%;
+      max-width: 480px;
+      background: radial-gradient(circle at top left, rgba(125, 0, 255, 0.34), rgba(14, 10, 29, 0.96) 72%);
+      border: 2px solid rgba(168, 85, 247, 0.65);
+      border-radius: 24px;
+      padding: 22px 16px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6), 0 0 24px rgba(125, 0, 255, 0.28);
+      cursor: grab;
+      position: relative;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .swipe-card:active {
+      cursor: grabbing;
+    }
+
+    .swipe-card.dragging {
+      transition: none;
+    }
+
+    .swipe-card.answered-correct {
+      border-color: var(--green-crypto);
+      box-shadow: 0 0 28px rgba(20, 241, 149, 0.35);
+    }
+
+    .swipe-card.answered-wrong {
+      border-color: var(--red-loss);
+      box-shadow: 0 0 28px rgba(255, 92, 124, 0.35);
+    }
+
+    .swipe-stamp {
+      position: absolute;
+      top: 14px;
+      padding: 5px 12px;
+      border-radius: 10px;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      opacity: 0;
+      pointer-events: none;
+      transform: rotate(-8deg);
+    }
+
+    .stamp-scam {
+      left: 14px;
+      color: var(--red-loss);
+      border: 2.5px solid var(--red-loss);
+      background: rgba(255, 92, 124, 0.15);
+    }
+
+    .stamp-legit {
+      right: 14px;
+      color: var(--green-crypto);
+      border: 2.5px solid var(--green-crypto);
+      background: rgba(20, 241, 149, 0.15);
+      transform: rotate(8deg);
+    }
+
+    .case-meta-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      color: #d8b4fe;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .message-bubble {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 18px;
+      padding: 16px 14px;
+      font-size: clamp(15.5px, 4.4vw, 19px);
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.42;
+      margin-bottom: 14px;
+      word-break: break-word;
+    }
+
+    .swipe-hint-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .detective-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .btn-scam {
+      background: linear-gradient(135deg, rgba(255, 92, 124, 0.28), rgba(225, 29, 72, 0.45));
+      color: #ffd6de;
+      border: 1.5px solid #ff5c7c;
+      box-shadow: 0 0 18px rgba(255, 92, 124, 0.28);
+      font-size: 15.5px;
+      min-height: 50px;
+      padding: 12px 14px;
+    }
+
+    .btn-scam:hover:not(:disabled) {
+      background: rgba(255, 92, 124, 0.55);
+      color: #fff;
+    }
+
+    .btn-legit {
+      background: linear-gradient(135deg, rgba(20, 241, 149, 0.24), rgba(16, 185, 129, 0.42));
+      color: #d1fae5;
+      border: 1.5px solid #14f195;
+      box-shadow: 0 0 18px rgba(20, 241, 149, 0.25);
+      font-size: 15.5px;
+      min-height: 50px;
+      padding: 12px 14px;
+    }
+
+    .btn-legit:hover:not(:disabled) {
+      background: rgba(20, 241, 149, 0.5);
+      color: #fff;
+    }
+
+    .btn-scam:disabled, .btn-legit:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .flag-feedback-box {
+      max-width: 480px;
+      margin: 14px auto 0;
+      border-radius: 18px;
+      padding: 15px 15px;
+      animation: fadeSlideIn 0.25s ease;
+    }
+
+    .flag-feedback-box.flag-correct {
+      background: rgba(20, 241, 149, 0.13);
+      border: 1.5px solid var(--green-crypto);
+    }
+
+    .flag-feedback-box.flag-wrong {
+      background: rgba(255, 92, 124, 0.14);
+      border: 1.5px solid var(--red-loss);
+    }
+
+    .flag-verdict-line {
+      font-size: 14px;
+      font-weight: 900;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .flag-explain-line {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #f3e8ff;
+      margin-bottom: 12px;
+    }
+
+    .detective-summary-card {
+      text-align: center;
+      padding: 14px 4px;
+    }
+
+    .rank-badge-hero {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(125, 0, 255, 0.45), rgba(255, 110, 199, 0.35));
+      border: 1.5px solid #d8b4fe;
+      font-size: 16px;
+      font-weight: 900;
+      color: #ffffff;
+      box-shadow: 0 0 24px var(--purple-glow);
+      margin-bottom: 14px;
+    }
+
+    .detective-final-score {
+      font-size: clamp(34px, 8vw, 48px);
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 8px;
+      color: var(--green-crypto);
+      text-shadow: 0 0 20px rgba(20, 241, 149, 0.35);
+    }
+
+    /* =========================================================
+       ARCADE TAB STYLES ("MOON CATCHER")
+       ========================================================= */
+    .arcade-header {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .arcade-title {
+      font-size: clamp(23px, 6vw, 32px);
+      font-weight: 900;
+      line-height: 1.15;
+      margin-bottom: 4px;
+    }
+
+    .arcade-title span {
+      color: #c285ff;
+      text-shadow: 0 0 18px var(--purple-glow);
+    }
+
+    .daily-mission-card {
+      background: linear-gradient(135deg, rgba(125, 0, 255, 0.24), rgba(20, 241, 149, 0.12));
+      border: 1px solid rgba(168, 85, 247, 0.55);
+      border-radius: 18px;
+      padding: 13px 14px;
+      margin-bottom: 16px;
+    }
+
+    .daily-mission-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .daily-mission-title {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .daily-mission-reward {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(20, 241, 149, 0.16);
+      border: 1px solid rgba(20, 241, 149, 0.45);
+      color: var(--green-crypto);
+    }
+
+    .daily-mission-reward.claimed {
+      background: rgba(125, 0, 255, 0.3);
+      border-color: #c084fc;
+      color: #e9d5ff;
+    }
+
+    .arcade-stage-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 2px solid rgba(168, 85, 247, 0.7);
+      background: radial-gradient(circle at top, #170d36 0%, #070412 100%);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.65), 0 0 26px rgba(125, 0, 255, 0.35);
+      touch-action: none;
+      user-select: none;
+    }
+
+    #moon-catcher-canvas {
+      display: block;
+      width: 100%;
+      height: 430px;
+      cursor: ew-resize;
+    }
+
+    .arcade-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(8, 5, 20, 0.86);
+      backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 18px 14px;
+      z-index: 4;
+    }
+
+    .arcade-legend-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      width: 100%;
+      max-width: 320px;
+      margin: 12px 0 16px;
+    }
+
+    .arcade-legend-chip {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(162, 57, 255, 0.4);
+      border-radius: 14px;
+      padding: 8px 4px;
+      font-size: 11.5px;
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .arcade-stats-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      width: 100%;
+      max-width: 320px;
+      margin: 12px 0 14px;
+    }
+
+    .arcade-stat-cell {
+      background: rgba(18, 13, 38, 0.9);
+      border: 1px solid rgba(168, 85, 247, 0.45);
+      border-radius: 14px;
+      padding: 10px;
+    }
+
+    .arcade-controls-hint {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 10px;
+    }
+
     /* Toast Notification */
     .toast {
       position: fixed;
-      bottom: 22px;
+      bottom: 20px;
       left: 50%;
       transform: translateX(-50%) translateY(90px);
       background: #1b1138;
       border: 1px solid #a855f7;
       color: #fff;
-      padding: 11px 18px;
+      padding: 11px 16px;
       border-radius: 999px;
       font-size: 13px;
       font-weight: 800;
       box-shadow: 0 8px 28px rgba(125, 0, 255, 0.55);
-      z-index: 50;
+      z-index: 80;
       opacity: 0;
       transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
       pointer-events: none;
-      white-space: nowrap;
+      max-width: calc(100vw - 24px);
+      text-align: center;
     }
 
     .toast.show {
@@ -742,10 +2277,25 @@
     /* Footer Disclaimer */
     .sim-footer {
       margin-top: auto;
-      padding-top: 22px;
+      padding-top: 20px;
       text-align: center;
       font-size: 11.5px;
-      color: #8f86b3;
+      color: #9e95c4;
+    }
+
+    /* Respect prefers-reduced-motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .retro-star,
+      .planet-core,
+      .planet-ring {
+        animation: none !important;
+      }
     }
   </style>
 </head>
@@ -753,7 +2303,7 @@
   <!-- Twinkling Starfield -->
   <canvas id="space-canvas"></canvas>
 
-  <!-- Retro Wireframe Hills (Inspired by Reference Landing Page) -->
+  <!-- Retro Wireframe Hills -->
   <div class="horizon-grid" aria-hidden="true">
     <svg viewBox="0 0 800 260" preserveAspectRatio="none">
       <defs>
@@ -786,16 +2336,3233 @@
     <header class="hud-bar">
       <div class="hud-left">
         <div class="pixel-hearts" aria-hidden="true">
-          <svg width="16" height="15" viewBox="0 0 16 15" fill="currentColor"><path d="M2 1h4v2h2V1h4v2h2v4h-2v2h-2v2H8v2H6v-2H4V9H2V7H0V3h2V1z"/></svg>
-          <svg width="16" height="15" viewBox="0 0 16 15" fill="currentColor"><path d="M2 1h4v2h2V1h4v2h2v4h-2v2h-2v2H8v2H6v-2H4V9H2V7H0V3h2V1z"/></svg>
-          <svg width="16" height="15" viewBox="0 0 16 15" fill="currentColor"><path d="M2 1h4v2h2V1h4v2h2v4h-2v2h-2v2H8v2H6v-2H4V9H2V7H0V3h2V1z"/></svg>
+          <svg width="15" height="14" viewBox="0 0 16 15" fill="currentColor"><path d="M2 1h4v2h2V1h4v2h2v4h-2v2h-2v2H8v2H6v-2H4V9H2V7H0V3h2V1z"/></svg>
+          <svg width="15" height="14" viewBox="0 0 16 15" fill="currentColor"><path d="M2 1h4v2h2V1h4v2h2v4h-2v2h-2v2H8v2H6v-2H4V9H2V7H0V3h2V1z"/></svg>
+          <svg width="15" height="14" viewBox="0 0 16 15" fill="currentColor"><path d="M2 1h4v2h2V1h4v2h2v4h-2v2h-2v2H8v2H6v-2H4V9H2V7H0V3h2V1z"/></svg>
         </div>
-        <span class="hud-tag">UNLIMITED</span>
+        <span class="hud-tag" id="hud-streak-tag">🔥 <span id="hud-streak-val">1</span>D</span>
       </div>
 
       <div class="hud-right">
         <div class="xp-pill" id="xp-display">⚡ <span id="xp-value">0</span> XP</div>
+        <button class="profile-hud-btn" onclick="openProfileModal()" aria-label="Open Mission Profile">
+          <span>🧑‍🚀</span><span>Profile</span>
+        </button>
         <div class="battery-icon" title="Mission Power Full" aria-hidden="true">
           <svg width="26" height="14" viewBox="0 0 26 14" fill="none">
             <rect x="1" y="1" width="21" height="12" rx="2.5" stroke="#d8b4fe" stroke-width="1.6"/>
-            <rect x="3.5" y="3.5" width="4.5" height="7" rx="1" fill="#
+            <rect x="3.5" y="3.5" width="4.5" height="7" rx="1" fill="#d8b4fe"/>
+            <rect x="9.2" y="3.5" width="4.5" height="7" rx="1" fill="#d8b4fe"/>
+            <rect x="14.9" y="3.5" width="4.5" height="7" rx="1" fill="#d8b4fe"/>
+            <rect x="23" y="4.5" width="2" height="5" rx="1" fill="#d8b4fe"/>
+          </svg>
+        </div>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="nav-tabs" role="tablist" aria-label="Mission Control Sections">
+      <button class="nav-btn active" id="tab-home" role="tab" aria-selected="true" onclick="switchTab('home')">
+        <span>🚀</span><span>Deck</span>
+      </button>
+      <button class="nav-btn" id="tab-quiz" role="tab" aria-selected="false" onclick="switchTab('quiz')">
+        <span>🪐</span><span>Quiz</span>
+      </button>
+      <button class="nav-btn" id="tab-fees" role="tab" aria-selected="false" onclick="switchTab('fees')">
+        <span>💸</span><span>Fees</span>
+      </button>
+      <button class="nav-btn" id="tab-wallet" role="tab" aria-selected="false" onclick="switchTab('wallet')">
+        <span>👛</span><span>Wallet</span>
+      </button>
+      <button class="nav-btn" id="tab-detective" role="tab" aria-selected="false" onclick="switchTab('detective')">
+        <span>🕵️</span><span>Detect</span>
+      </button>
+      <button class="nav-btn" id="tab-arcade" role="tab" aria-selected="false" onclick="switchTab('arcade')">
+        <span>🕹️</span><span>Arcade</span>
+      </button>
+    </nav>
+
+    <!-- Main View Outlet -->
+    <main id="app-view"></main>
+
+    <footer class="sim-footer">
+      MoonPay Mission Control • Interactive AI Prompt Competition Demo • Simulated characters, example rates &amp; fictional prices only — not financial advice.
+    </footer>
+  </div>
+
+  <!-- Profile Popup Outlet -->
+  <div id="profile-modal-outlet"></div>
+
+  <!-- First-Visit Intro Tutorial Outlet -->
+  <div id="tutorial-modal-outlet"></div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // =========================================================
+    // SAFE LOCALSTORAGE HELPERS (NEVER CRASHES IN SANDBOX / PRIVATE MODE)
+    // =========================================================
+    const memoryStorageFallback = {};
+
+    function safeStorageGet(key) {
+      try {
+        return window.localStorage.getItem(key);
+      } catch (e) {
+        return Object.prototype.hasOwnProperty.call(memoryStorageFallback, key)
+          ? memoryStorageFallback[key]
+          : null;
+      }
+    }
+
+    function safeStorageSet(key, value) {
+      try {
+        window.localStorage.setItem(key, String(value));
+      } catch (e) {
+        memoryStorageFallback[key] = String(value);
+      }
+    }
+
+    // =========================================================
+    // REDUCED MOTION DETECTION
+    // =========================================================
+    const reducedMotionQuery = window.matchMedia
+      ? window.matchMedia('(prefers-reduced-motion: reduce)')
+      : { matches: false };
+
+    function prefersReducedMotion() {
+      return Boolean(reducedMotionQuery && reducedMotionQuery.matches);
+    }
+
+    // =========================================================
+    // EXAMPLE FEE SETTINGS (PLACEHOLDERS — USER CAN EDIT FREELY)
+    // =========================================================
+    // NOTE: These are illustrative placeholder rates for simulation only.
+    // Real MoonPay fees vary by payment method, region, asset, and market conditions.
+    const FEE_SETTINGS = {
+      cardRatePercent: 4.5,      // Placeholder example: 4.5% service fee for Card
+      bankRatePercent: 1.5,      // Placeholder example: 1.5% service fee for Bank transfer
+      networkFeeFlatUSD: 1.50,   // Placeholder example: $1.50 flat estimated network fee
+      minAmount: 20,             // Slider & input minimum ($20)
+      maxAmount: 5000,           // Slider & input maximum ($5,000)
+      defaultAmount: 100         // Default starting amount ($100)
+    };
+
+    // =========================================================
+    // FICTIONAL STARTING PRICES FOR PRACTICE WALLET (SIMULATION)
+    // =========================================================
+    const FICTIONAL_STARTING_PRICES = {
+      BTC: 50000,
+      ETH: 2500,
+      SOL: 100
+    };
+
+    const WALLET_ASSETS_META = {
+      BTC: { symbol: 'BTC', name: 'Bitcoin (Sim)', emoji: '🏔️', color: '#f7931a' },
+      ETH: { symbol: 'ETH', name: 'Ethereum (Sim)', emoji: '🛠️', color: '#c084fc' },
+      SOL: { symbol: 'SOL', name: 'Solana (Sim)', emoji: '⚡', color: '#14f195' }
+    };
+
+    const RANDOM_MARKET_EVENTS = [
+      { text: "A famous meme goes viral. SOL jumps!", asset: "SOL", pctChange: 0.085 },
+      { text: "Network congestion. ETH dips.", asset: "ETH", pctChange: -0.065 },
+      { text: "Cosmic whale adopts cold storage. BTC climbs!", asset: "BTC", pctChange: 0.055 },
+      { text: "Hackathon builders launch 100 new apps. ETH surges!", asset: "ETH", pctChange: 0.075 },
+      { text: "Validator coffee break slows traffic. SOL cools off.", asset: "SOL", pctChange: -0.06 },
+      { text: "Retro arcade accepts digital gold. BTC rallies!", asset: "BTC", pctChange: 0.048 },
+      { text: "Gas fee simulator trends on X. ETH ticks up!", asset: "ETH", pctChange: 0.045 },
+      { text: "Astronaut drops hardware wallet in zero-G. BTC wobbles.", asset: "BTC", pctChange: -0.045 }
+    ];
+
+    function createInitialWalletData() {
+      return {
+        startingCash: 1000,
+        cash: 1000,
+        holdings: {
+          BTC: 0,
+          ETH: 0,
+          SOL: 0
+        },
+        prices: {
+          BTC: FICTIONAL_STARTING_PRICES.BTC,
+          ETH: FICTIONAL_STARTING_PRICES.ETH,
+          SOL: FICTIONAL_STARTING_PRICES.SOL
+        },
+        history: {
+          BTC: [50000, 50120, 49940, 50210, 50080, 50000],
+          ETH: [2500, 2490, 2515, 2505, 2522, 2500],
+          SOL: [100, 100.8, 99.6, 101.2, 100.4, 100]
+        },
+        tradeMode: 'buy',
+        selectedAsset: 'BTC',
+        swapToAsset: 'SOL',
+        tradeAmountInput: '100',
+        activeEvent: {
+          text: "Mission Control Sandbox Ready — Markets ticking every 3s!",
+          ts: Date.now()
+        },
+        nextEventCountdown: 30,
+        dailyTradeXpDate: new Date().toDateString(),
+        dailyTradeXpCount: 0,
+        totalTrades: 0
+      };
+    }
+
+    // =========================================================
+    // SCAM DETECTIVE CARDS (12 Cards)
+    // =========================================================
+    const DETECTIVE_CARDS = [
+      {
+        id: 1,
+        message: '"Your account is locked! Verify within 10 minutes: m00npay-secure-login.xyz"',
+        answer: 'SCAM',
+        explanation: 'Red flag: urgency plus a lookalike domain.'
+      },
+      {
+        id: 2,
+        message: '"Your purchase receipt is ready. No action needed." from the official app',
+        answer: 'LEGIT',
+        explanation: 'Green flag: no link, no urgency.'
+      },
+      {
+        id: 3,
+        message: '"Send 0.1 BTC to this address and I\'ll send back 0.2 BTC"',
+        answer: 'SCAM',
+        explanation: 'Red flag: doubling promise.'
+      },
+      {
+        id: 4,
+        message: '"Support will NEVER ask for your seed phrase" notice inside the app',
+        answer: 'LEGIT',
+        explanation: 'Green flag: correct safety message.'
+      },
+      {
+        id: 5,
+        message: '"I\'m from support. Share your recovery phrase to fix your wallet."',
+        answer: 'SCAM',
+        explanation: 'Red flag: nobody legitimate asks for it.'
+      },
+      {
+        id: 6,
+        message: '"Claim your free airdrop! Connect wallet now." from an unknown account',
+        answer: 'SCAM',
+        explanation: 'Red flag: wallet drainer risk.'
+      },
+      {
+        id: 7,
+        message: '"New login from Lagos. Not you? Open the app and check Security settings."',
+        answer: 'LEGIT',
+        explanation: 'Green flag: tells you to use the app, not a link.'
+      },
+      {
+        id: 8,
+        message: '"Celebrity X is giving away 5,000 ETH. Reply to join!"',
+        answer: 'SCAM',
+        explanation: 'Red flag: fake giveaway.'
+      },
+      {
+        id: 9,
+        message: '"Your withdrawal is pending. Reply with the 6-digit code we just sent you."',
+        answer: 'SCAM',
+        explanation: 'Red flag: code theft.'
+      },
+      {
+        id: 10,
+        message: '"You have a 2FA code: 123456. Never share it."',
+        answer: 'LEGIT',
+        explanation: 'Green flag: standard security text.'
+      },
+      {
+        id: 11,
+        message: '"Guaranteed 30% weekly returns. Limited spots."',
+        answer: 'SCAM',
+        explanation: 'Red flag: guaranteed returns.'
+      },
+      {
+        id: 12,
+        message: '"Update: scheduled maintenance tonight, no action needed."',
+        answer: 'LEGIT',
+        explanation: 'Green flag: informational.'
+      }
+    ];
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function createInitialDetectiveState() {
+      return {
+        deck: shuffleArray(DETECTIVE_CARDS),
+        currentIndex: 0,
+        score: 0,
+        lastChoice: null,
+        lastWasCorrect: null,
+        finished: false
+      };
+    }
+
+    // =========================================================
+    // INTRO TUTORIAL SLIDES (SHOWN ON FIRST VISIT ONLY)
+    // =========================================================
+    const TUTORIAL_SLIDES = [
+      {
+        icon: '🚀',
+        kicker: 'SLIDE 1 OF 3 • WELCOME ABOARD',
+        title: 'Welcome to MoonPay Mission Control',
+        copy: 'Your interactive space-deck for the MoonPay AI prompt competition. Every price, fee rate, and trade here is a safe simulation built for learning and fun.'
+      },
+      {
+        icon: '🪐',
+        kicker: 'SLIDE 2 OF 3 • FIVE COSMIC MISSIONS',
+        title: 'Quiz, Fees, Wallet, Detect & Arcade',
+        copy: 'Discover your crypto alter-ego, inspect how example fees split, practice trading with $1,000 fake cash, swipe away scams, and catch coins in Moon Catcher.'
+      },
+      {
+        icon: '⚡',
+        kicker: 'SLIDE 3 OF 3 • LEVEL UP & SHARE',
+        title: 'Earn XP, Unlock Badges & Share',
+        copy: 'Complete missions to earn XP, level up your Explorer Profile in the top bar, and download your 1080×1350 Mission Card PNG to post on X!'
+      }
+    ];
+
+    function shouldShowFirstVisitTutorial() {
+      return safeStorageGet('mpmc_tutorial_seen') !== '1';
+    }
+
+    function markTutorialSeen() {
+      safeStorageSet('mpmc_tutorial_seen', '1');
+    }
+
+    // =========================================================
+    // STREAK & LEVEL HELPERS
+    // =========================================================
+    function initDailyStreak() {
+      const todayStr = new Date().toDateString();
+      const savedDate = safeStorageGet('mpmc_last_visit');
+      const savedStreak = parseInt(safeStorageGet('mpmc_streak') || '0', 10) || 0;
+
+      if (savedDate === todayStr) {
+        return Math.max(1, savedStreak);
+      }
+      const yesterday = new Date();
+      yesterday.setDate(yesterday.getDate() - 1);
+      const nextStreak = savedDate === yesterday.toDateString() ? (savedStreak + 1) : 1;
+      safeStorageSet('mpmc_last_visit', todayStr);
+      safeStorageSet('mpmc_streak', String(nextStreak));
+      return nextStreak;
+    }
+
+    function getPlayerLevelInfo(xp) {
+      const level = Math.floor(xp / 50) + 1;
+      const currentLevelXp = xp % 50;
+      const nextLevelXp = 50;
+      const progressPct = Math.min(100, Math.round((currentLevelXp / nextLevelXp) * 100));
+      const titles = [
+        'Space Cadet',
+        'Orbit Pilot',
+        'Star Navigator',
+        'Cosmic Captain',
+        'Nebula Commander',
+        'Galactic Legend'
+      ];
+      const rankTitle = titles[Math.min(titles.length - 1, level - 1)];
+      return { level, currentLevelXp, nextLevelXp, progressPct, rankTitle };
+    }
+
+    // =========================================================
+    // GLOBAL STATE
+    // =========================================================
+    const state = {
+      activeTab: 'home',
+      xp: 0,
+      streak: initDailyStreak(),
+      badges: [],
+      profileModalOpen: false,
+      // First-visit tutorial state
+      tutorialOpen: shouldShowFirstVisitTutorial(),
+      tutorialStep: 0,
+      // Quiz state
+      quizStep: 'start',
+      currentQuestionIndex: 0,
+      scores: { BTC: 0, ETH: 0, SOL: 0, STABLE: 0 },
+      quizResult: null,
+      quizRewardClaimed: false,
+      // Fee Explorer state
+      feeAmount: FEE_SETTINGS.defaultAmount,
+      feeMethod: 'card',
+      feeSliderRewardClaimed: false,
+      // Practice Wallet state
+      walletData: createInitialWalletData(),
+      // Scam Detective state
+      detective: createInitialDetectiveState(),
+      detectiveRewardClaimed: false,
+      // Arcade ("Moon Catcher") state
+      arcade: {
+        screen: 'start',
+        lastScore: 0,
+        bestScore: parseInt(safeStorageGet('mpmc_arcade_best') || '0', 10) || 0,
+        lastXpEarned: 0,
+        dailyDate: new Date().toDateString(),
+        dailyCoinsCaught: 0,
+        dailyMissionClaimed: false
+      }
+    };
+
+    // =========================================================
+    // QUIZ DATA (7 Questions, 4 Answers Each)
+    // =========================================================
+    const QUIZ_QUESTIONS = [
+      {
+        q: "1. It's Friday night. You:",
+        options: [
+          { letter: "A", text: "Stay home with a plan", coin: "BTC" },
+          { letter: "B", text: "Host a party with 12 side projects", coin: "ETH" },
+          { letter: "C", text: "Leave in 5 minutes, already late", coin: "SOL" },
+          { letter: "D", text: "Go to the same quiet cafe as always", coin: "STABLE" }
+        ]
+      },
+      {
+        q: "2. Your phone battery is:",
+        options: [
+          { letter: "A", text: "Always above 80%", coin: "BTC" },
+          { letter: "B", text: "40% and 9 tabs open", coin: "ETH" },
+          { letter: "C", text: "3%", coin: "SOL" },
+          { letter: "D", text: "Charging on a power bank", coin: "STABLE" }
+        ]
+      },
+      {
+        q: "3. A friend asks for advice. You say:",
+        options: [
+          { letter: "A", text: "Be patient", coin: "BTC" },
+          { letter: "B", text: "Here's a 4-step system", coin: "ETH" },
+          { letter: "C", text: "Just do it", coin: "SOL" },
+          { letter: "D", text: "Keep it simple and safe", coin: "STABLE" }
+        ]
+      },
+      {
+        q: "4. Your group chat role:",
+        options: [
+          { letter: "A", text: "The wise elder", coin: "BTC" },
+          { letter: "B", text: "The builder", coin: "ETH" },
+          { letter: "C", text: "The fast replier with memes", coin: "SOL" },
+          { letter: "D", text: "The calm peacekeeper", coin: "STABLE" }
+        ]
+      },
+      {
+        q: "5. Your ideal holiday:",
+        options: [
+          { letter: "A", text: "A mountain cabin", coin: "BTC" },
+          { letter: "B", text: "A tech festival", coin: "ETH" },
+          { letter: "C", text: "A surprise trip tomorrow", coin: "SOL" },
+          { letter: "D", text: "An all-inclusive resort", coin: "STABLE" }
+        ]
+      },
+      {
+        q: "6. Your biggest fear:",
+        options: [
+          { letter: "A", text: "Losing the keys", coin: "BTC" },
+          { letter: "B", text: "A bug in production", coin: "ETH" },
+          { letter: "C", text: "Being slow", coin: "SOL" },
+          { letter: "D", text: "Surprises", coin: "STABLE" }
+        ]
+      },
+      {
+        q: "7. Pick a superpower:",
+        options: [
+          { letter: "A", text: "Time travel", coin: "BTC" },
+          { letter: "B", text: "Building anything", coin: "ETH" },
+          { letter: "C", text: "Super speed", coin: "SOL" },
+          { letter: "D", text: "Invisibility", coin: "STABLE" }
+        ]
+      }
+    ];
+
+    const CRYPTO_PROFILES = {
+      BTC: {
+        key: "BTC",
+        name: "The Patient Mountain",
+        emoji: "🏔️",
+        accent: "#f7931a",
+        description: "Unbothered by noise, storms, or group-chat drama.\nYou play the longest game in the galaxy and never forget where you hid your keys.",
+        traits: ["Unshakeable", "Long-Term Thinker", "Zero Drama"],
+        bestFriend: "STABLE (The Calm Navigator)",
+        enemy: "SOL (The Speedrunner)",
+        funStat: "Fun stat: 14.2% of cosmic explorers"
+      },
+      ETH: {
+        key: "ETH",
+        name: "The Chaos Builder",
+        emoji: "🛠️",
+        accent: "#a855f7",
+        description: "You have 14 ideas before breakfast and a flowchart for your weekend.\nSometimes things break at 2 AM, yet somehow you ship magic anyway.",
+        traits: ["Hyper-Creative", "Systems Brain", "24/7 Tinkerer"],
+        bestFriend: "SOL (The Speedrunner)",
+        enemy: "STABLE (The Calm Navigator)",
+        funStat: "Fun stat: 28.7% of cosmic explorers"
+      },
+      SOL: {
+        key: "SOL",
+        name: "The Speedrunner",
+        emoji: "⚡",
+        accent: "#14f195",
+        description: "Already boarding the rocket while everyone else is reading the manual.\nYou run on 3% battery, pure momentum, and elite meme timing.",
+        traits: ["Turbo-Charged", "Spontaneous", "Meme Engine"],
+        bestFriend: "ETH (The Chaos Builder)",
+        enemy: "BTC (The Patient Mountain)",
+        funStat: "Fun stat: 31.5% of cosmic explorers"
+      },
+      STABLE: {
+        key: "STABLE",
+        name: "The Calm Navigator",
+        emoji: "🧭",
+        accent: "#38bdf8",
+        description: "Smooth sailing, full power bank, and exact change ready at all times.\nWhen the crew panics, you calmly steer the ship straight to safe harbor.",
+        traits: ["Steady & Reliable", "Peacekeeper", "Zero Surprises"],
+        bestFriend: "BTC (The Patient Mountain)",
+        enemy: "ETH (The Chaos Builder)",
+        funStat: "Fun stat: 25.6% of cosmic explorers"
+      }
+    };
+
+    const ALL_BADGE_CATALOG = [
+      { name: 'Self-aware', emoji: '🧠' },
+      { name: 'Fee Nerd', emoji: '🤓' },
+      { name: 'First Trade', emoji: '🏅' },
+      { name: 'Scam Slayer', emoji: '🕵️' },
+      { name: 'Coin Catcher', emoji: '🪙' }
+    ];
+
+    // =========================================================
+    // CUSTOM SVG MASCOTS FOR EACH CRYPTO PERSONA
+    // =========================================================
+    function getMascotSVG(key) {
+      if (key === "BTC") {
+        return `
+          <svg width="72" height="72" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="40" cy="40" r="34" fill="#2a1905" stroke="#f7931a" stroke-width="2.5"/>
+            <polygon points="40,14 64,58 16,58" fill="#f7931a"/>
+            <polygon points="40,14 49,31 43,28 40,33 36,28 31,31" fill="#ffffff"/>
+            <circle cx="34" cy="44" r="2.5" fill="#1a0f00"/>
+            <circle cx="46" cy="44" r="2.5" fill="#1a0f00"/>
+            <path d="M35 50 Q40 54 45 50" stroke="#1a0f00" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>`;
+      }
+      if (key === "ETH") {
+        return `
+          <svg width="72" height="72" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="40" cy="40" r="34" fill="#1e0a3c" stroke="#c084fc" stroke-width="2.5"/>
+            <polygon points="40,12 58,40 40,51 22,40" fill="#a855f7"/>
+            <polygon points="40,55 58,44 40,68 22,44" fill="#e879f9"/>
+            <circle cx="34" cy="37" r="2.5" fill="#ffffff"/>
+            <circle cx="46" cy="37" r="2.5" fill="#ffffff"/>
+            <path d="M35 43 Q40 47 45 43" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round"/>
+          </svg>`;
+      }
+      if (key === "SOL") {
+        return `
+          <svg width="72" height="72" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="40" cy="40" r="34" fill="#062822" stroke="#14f195" stroke-width="2.5"/>
+            <path d="M45 13 L24 43 H40 L34 67 L57 36 H41 L45 13 Z" fill="#14f195"/>
+            <circle cx="37" cy="36" r="2.3" fill="#041c17"/>
+            <circle cx="45" cy="36" r="2.3" fill="#041c17"/>
+            <path d="M37 42 Q41 46 45 42" stroke="#041c17" stroke-width="2.3" stroke-linecap="round"/>
+          </svg>`;
+      }
+      return `
+        <svg width="72" height="72" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="40" cy="40" r="34" fill="#082438" stroke="#38bdf8" stroke-width="2.5"/>
+          <circle cx="40" cy="40" r="21" fill="#0ea5e9" stroke="#bae6fd" stroke-width="2"/>
+          <polygon points="40,22 44,36 58,40 44,44 40,58 36,44 22,40 36,36" fill="#ffffff"/>
+          <circle cx="40" cy="40" r="4" fill="#0369a1"/>
+        </svg>`;
+    }
+
+    // =========================================================
+    // NAVIGATION, HUD, TUTORIAL & PROFILE POPUP
+    // =========================================================
+    function switchTab(tab) {
+      if (state.activeTab === 'arcade' && tab !== 'arcade') {
+        stopArcadeLoop();
+      }
+      state.activeTab = tab;
+      ['home', 'quiz', 'fees', 'wallet', 'detective', 'arcade'].forEach(t => {
+        const el = document.getElementById(`tab-${t}`);
+        if (el) {
+          el.classList.toggle('active', tab === t);
+          el.setAttribute('aria-selected', tab === t);
+        }
+      });
+      render();
+    }
+
+    function updateHUD() {
+      document.getElementById('xp-value').textContent = state.xp;
+      const streakEl = document.getElementById('hud-streak-val');
+      if (streakEl) streakEl.textContent = state.streak;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    // First-Visit Intro Tutorial Controls
+    function nextTutorialSlide() {
+      if (state.tutorialStep < TUTORIAL_SLIDES.length - 1) {
+        state.tutorialStep += 1;
+        renderTutorialModal();
+      } else {
+        closeTutorialModal();
+      }
+    }
+
+    function prevTutorialSlide() {
+      if (state.tutorialStep > 0) {
+        state.tutorialStep -= 1;
+        renderTutorialModal();
+      }
+    }
+
+    function closeTutorialModal() {
+      state.tutorialOpen = false;
+      markTutorialSeen();
+      renderTutorialModal();
+    }
+
+    function handleTutorialBackdropClick(e) {
+      if (e.target.id === 'tutorial-modal-backdrop') {
+        closeTutorialModal();
+      }
+    }
+
+    function renderTutorialModal() {
+      const outlet = document.getElementById('tutorial-modal-outlet');
+      if (!outlet) return;
+      if (!state.tutorialOpen) {
+        outlet.innerHTML = '';
+        return;
+      }
+
+      const slide = TUTORIAL_SLIDES[state.tutorialStep];
+      const isLast = state.tutorialStep === TUTORIAL_SLIDES.length - 1;
+
+      outlet.innerHTML = `
+        <div
+          id="tutorial-modal-backdrop"
+          class="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="tutorial-heading"
+          onclick="handleTutorialBackdropClick(event)"
+        >
+          <div class="profile-modal">
+            <div class="modal-top-bar" style="margin-bottom: 8px;">
+              <span class="quiz-pill" style="margin-bottom: 0;">${slide.kicker}</span>
+              <button class="modal-close-btn" onclick="closeTutorialModal()" aria-label="Skip Tutorial">✕</button>
+            </div>
+
+            <div class="tutorial-slide-body">
+              <div class="tutorial-icon-orb" aria-hidden="true">${slide.icon}</div>
+              <h2 class="tutorial-heading" id="tutorial-heading">${slide.title}</h2>
+              <p class="tutorial-copy">${slide.copy}</p>
+
+              <div class="tutorial-dots" aria-hidden="true">
+                ${TUTORIAL_SLIDES.map((_, idx) => `
+                  <span class="tutorial-dot ${idx === state.tutorialStep ? 'active' : ''}"></span>
+                `).join('')}
+              </div>
+
+              <div class="tutorial-nav-row">
+                ${state.tutorialStep > 0
+                  ? `<button class="btn btn-secondary" onclick="prevTutorialSlide()">⬅️ Back</button>`
+                  : `<button class="btn btn-secondary" onclick="closeTutorialModal()">Skip</button>`}
+                <button class="btn btn-primary" onclick="nextTutorialSlide()">
+                  ${isLast ? '🚀 Launch Deck' : 'Next ➡️'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Profile Popup Controls
+    function openProfileModal() {
+      state.profileModalOpen = true;
+      renderProfileModal();
+    }
+
+    function closeProfileModal() {
+      state.profileModalOpen = false;
+      renderProfileModal();
+    }
+
+    function handleProfileBackdropClick(e) {
+      if (e.target.id === 'profile-modal-backdrop') {
+        closeProfileModal();
+      }
+    }
+
+    window.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        if (state.profileModalOpen) closeProfileModal();
+        if (state.tutorialOpen) closeTutorialModal();
+      }
+    });
+
+    function shareProfileOnX() {
+      const lvl = getPlayerLevelInfo(state.xp);
+      const persona = state.quizResult ? state.quizResult.name : 'Space Explorer';
+      const walletVal = formatUSD(getPortfolioMetrics().totalValue);
+      const text = `Level ${lvl.level} (${lvl.rankTitle}) • ${state.xp} XP • ${persona} • Arcade Best: ${state.arcade.bestScore} • Sim Wallet: ${walletVal} on MoonPay Mission Control! Built with AI for @moonpay`;
+      const url = `https://x.com/intent/tweet?text=${encodeURIComponent(text)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    function downloadMissionCard() {
+      const lvl = getPlayerLevelInfo(state.xp);
+      const walletVal = formatUSD(getPortfolioMetrics().totalValue);
+      const quizLabel = state.quizResult
+        ? `${state.quizResult.emoji} ${state.quizResult.name}`
+        : 'Not scanned yet';
+      const unlockedBadges = ALL_BADGE_CATALOG.filter(b => state.badges.includes(b.name));
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 1080;
+      canvas.height = 1350;
+      const ctx = canvas.getContext('2d');
+
+      const bgGrad = ctx.createLinearGradient(0, 0, 1080, 1350);
+      bgGrad.addColorStop(0, '#070412');
+      bgGrad.addColorStop(0.45, '#190a3b');
+      bgGrad.addColorStop(0.85, '#260a54');
+      bgGrad.addColorStop(1, '#090416');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, 1080, 1350);
+
+      const orb1 = ctx.createRadialGradient(220, 240, 20, 220, 240, 380);
+      orb1.addColorStop(0, 'rgba(125, 0, 255, 0.42)');
+      orb1.addColorStop(1, 'rgba(125, 0, 255, 0)');
+      ctx.fillStyle = orb1;
+      ctx.fillRect(0, 0, 1080, 1350);
+
+      const orb2 = ctx.createRadialGradient(860, 1020, 20, 860, 1020, 420);
+      orb2.addColorStop(0, 'rgba(255, 110, 199, 0.25)');
+      orb2.addColorStop(1, 'rgba(255, 110, 199, 0)');
+      ctx.fillStyle = orb2;
+      ctx.fillRect(0, 0, 1080, 1350);
+
+      for (let i = 0; i < 95; i++) {
+        const sx = ((i * 173) % 1020) + 30;
+        const sy = ((i * 293) % 1290) + 30;
+        const sr = (i % 3) + 1.1;
+        ctx.beginPath();
+        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+        ctx.fillStyle = i % 4 === 0 ? 'rgba(216, 180, 254, 0.85)' : 'rgba(255, 255, 255, 0.72)';
+        ctx.fill();
+      }
+
+      ctx.save();
+      ctx.strokeStyle = '#7D00FF';
+      ctx.lineWidth = 7;
+      ctx.shadowColor = '#7D00FF';
+      ctx.shadowBlur = 34;
+      roundRect(ctx, 56, 56, 968, 1238, 44);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = 'rgba(15, 10, 34, 0.88)';
+      roundRect(ctx, 56, 56, 968, 1238, 44);
+      ctx.fill();
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#ffb3e6';
+      ctx.font = '800 24px monospace';
+      ctx.fillText('✦ MOONPAY MISSION CONTROL ✦', 540, 136);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 54px system-ui, -apple-system, sans-serif';
+      ctx.fillText('EXPLORER MISSION CARD', 540, 206);
+
+      ctx.fillStyle = '#7D00FF';
+      roundRect(ctx, 210, 244, 660, 68, 34);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 28px system-ui, -apple-system, sans-serif';
+      ctx.fillText(`LEVEL ${lvl.level} • ${lvl.rankTitle.toUpperCase()} • ${state.xp} XP`, 540, 288);
+
+      const statsItems = [
+        { label: 'LEVEL & RANK', value: `Lvl ${lvl.level} (${lvl.rankTitle})`, accent: '#d8b4fe' },
+        { label: 'TOTAL XP & STREAK', value: `⚡ ${state.xp} XP  •  🔥 ${state.streak}d`, accent: '#fbbf24' },
+        { label: 'CRYPTO PERSONA', value: quizLabel, accent: '#ff85d8' },
+        { label: 'BEST ARCADE SCORE', value: `🕹️ ${state.arcade.bestScore} pts`, accent: '#14f195' },
+        { label: 'SIM WALLET VALUE', value: `👛 ${walletVal}`, accent: '#38bdf8' },
+        { label: 'BADGES UNLOCKED', value: `🏅 ${unlockedBadges.length} / ${ALL_BADGE_CATALOG.length} Earned`, accent: '#c084fc' }
+      ];
+
+      const cardW = 420;
+      const cardH = 152;
+      const colGap = 32;
+      const rowGap = 26;
+      const gridStartX = (1080 - (cardW * 2 + colGap)) / 2;
+      const gridStartY = 356;
+
+      statsItems.forEach((item, idx) => {
+        const col = idx % 2;
+        const row = Math.floor(idx / 2);
+        const bx = gridStartX + col * (cardW + colGap);
+        const by = gridStartY + row * (cardH + rowGap);
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+        ctx.strokeStyle = 'rgba(168, 85, 247, 0.52)';
+        ctx.lineWidth = 2.5;
+        roundRect(ctx, bx, by, cardW, cardH, 24);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#b5add4';
+        ctx.font = '800 19px system-ui, -apple-system, sans-serif';
+        ctx.fillText(item.label, bx + cardW / 2, by + 50);
+
+        ctx.fillStyle = item.accent;
+        ctx.font = '900 28px system-ui, -apple-system, sans-serif';
+        ctx.fillText(item.value, bx + cardW / 2, by + 105);
+      });
+
+      const badgeBoxY = gridStartY + 3 * (cardH + rowGap) + 12;
+      ctx.fillStyle = 'rgba(9, 6, 22, 0.85)';
+      ctx.strokeStyle = 'rgba(125, 0, 255, 0.55)';
+      ctx.lineWidth = 2.5;
+      roundRect(ctx, gridStartX, badgeBoxY, cardW * 2 + colGap, 185, 26);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#d8b4fe';
+      ctx.font = '800 20px system-ui, -apple-system, sans-serif';
+      ctx.fillText('MISSION BADGES', 540, badgeBoxY + 44);
+
+      if (unlockedBadges.length === 0) {
+        ctx.fillStyle = '#8f86b3';
+        ctx.font = '700 23px system-ui, -apple-system, sans-serif';
+        ctx.fillText('Play Quiz, Fees, Wallet, Detect & Arcade to unlock badges!', 540, badgeBoxY + 115);
+      } else {
+        const badgeLine = unlockedBadges.map(b => `${b.emoji} ${b.name}`).join('   •   ');
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 23px system-ui, -apple-system, sans-serif';
+        ctx.fillText(badgeLine, 540, badgeBoxY + 115);
+      }
+
+      ctx.fillStyle = '#e9d5ff';
+      ctx.font = '900 30px system-ui, -apple-system, sans-serif';
+      ctx.fillText('Built with AI for @moonpay', 540, 1185);
+
+      ctx.fillStyle = '#8f86b3';
+      ctx.font = '700 19px system-ui, -apple-system, sans-serif';
+      ctx.fillText('Simulation & Interactive Competition Demo • Not Financial Advice', 540, 1232);
+
+      const link = document.createElement('a');
+      link.download = 'moonpay-mission-card.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('📥 1080x1350 Mission card saved as PNG!');
+    }
+
+    function renderProfileModal() {
+      const outlet = document.getElementById('profile-modal-outlet');
+      if (!outlet) return;
+      if (!state.profileModalOpen) {
+        outlet.innerHTML = '';
+        return;
+      }
+
+      const lvl = getPlayerLevelInfo(state.xp);
+      const walletMetrics = getPortfolioMetrics();
+      const quizDisplay = state.quizResult
+        ? `${state.quizResult.emoji} ${state.quizResult.name}`
+        : 'Not completed yet';
+
+      outlet.innerHTML = `
+        <div
+          id="profile-modal-backdrop"
+          class="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="profile-modal-heading"
+          onclick="handleProfileBackdropClick(event)"
+        >
+          <div class="profile-modal">
+            <div class="modal-top-bar">
+              <div class="modal-title-group">
+                <div class="profile-avatar-ring" aria-hidden="true">
+                  ${state.quizResult ? state.quizResult.emoji : '🧑‍🚀'}
+                </div>
+                <div>
+                  <h2 class="modal-title" id="profile-modal-heading">Mission Profile</h2>
+                  <div class="modal-sub">${lvl.rankTitle} • MoonPay Mission Control</div>
+                </div>
+              </div>
+              <button class="modal-close-btn" onclick="closeProfileModal()" aria-label="Close Profile">✕</button>
+            </div>
+
+            <div class="level-banner-box">
+              <div class="level-row-top">
+                <span class="level-pill">LEVEL ${lvl.level}</span>
+                <span>⚡ ${state.xp} XP (${lvl.currentLevelXp}/${lvl.nextLevelXp} to Lvl ${lvl.level + 1})</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width: ${lvl.progressPct}%;"></div>
+              </div>
+            </div>
+
+            <div class="profile-stats-grid">
+              <div class="profile-stat-card">
+                <div class="profile-stat-label">🔥 Daily Streak</div>
+                <div class="profile-stat-val">${state.streak} ${state.streak === 1 ? 'Day' : 'Days'}</div>
+              </div>
+
+              <div class="profile-stat-card">
+                <div class="profile-stat-label">⚡ Total XP</div>
+                <div class="profile-stat-val" style="color: #d8b4fe;">${state.xp} XP</div>
+              </div>
+
+              <div class="profile-stat-card">
+                <div class="profile-stat-label">🪐 Quiz Result</div>
+                <div class="profile-stat-val" style="font-size: 13.5px;">${quizDisplay}</div>
+              </div>
+
+              <div class="profile-stat-card">
+                <div class="profile-stat-label">🕹️ Best Arcade Score</div>
+                <div class="profile-stat-val" style="color: var(--green-crypto);">${state.arcade.bestScore} pts</div>
+              </div>
+
+              <div class="profile-stat-card" style="grid-column: span 2;">
+                <div class="profile-stat-label">👛 Practice Wallet Value (Simulation)</div>
+                <div class="profile-stat-val" style="font-family: var(--font-mono); color: #38bdf8;">
+                  ${formatUSD(walletMetrics.totalValue)}
+                </div>
+              </div>
+            </div>
+
+            <div class="profile-badges-box">
+              <div class="mini-panel-title">Mission Badges (${state.badges.length}/${ALL_BADGE_CATALOG.length})</div>
+              <div class="badge-list">
+                ${ALL_BADGE_CATALOG.map(b => {
+                  const unlocked = state.badges.includes(b.name);
+                  return `
+                    <span class="badge-chip ${unlocked ? '' : 'locked'}">
+                      ${unlocked ? `${b.emoji} ${b.name}` : `🔒 ${b.name}`}
+                    </span>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="profile-modal-actions">
+              <button class="btn btn-primary" onclick="downloadMissionCard()">
+                📥 Download my Mission card
+              </button>
+              <button class="btn btn-x" onclick="shareProfileOnX()">
+                𝕏 Share on X
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================
+    // ARCADE GAME: "MOON CATCHER" ENGINE
+    // =========================================================
+    const arcadeRuntime = {
+      rafId: null,
+      lastFrameTime: 0,
+      spawnTimer: 0,
+      timeLeft: 45,
+      score: 0,
+      lives: 3,
+      streak: 0,
+      multiplier: 1,
+      shakeTimer: 0,
+      playerX: 200,
+      playerRadius: 24,
+      keys: { left: false, right: false },
+      items: [],
+      particles: [],
+      floatingTexts: []
+    };
+
+    function syncArcadeDailyDate() {
+      const today = new Date().toDateString();
+      if (state.arcade.dailyDate !== today) {
+        state.arcade.dailyDate = today;
+        state.arcade.dailyCoinsCaught = 0;
+        state.arcade.dailyMissionClaimed = false;
+      }
+    }
+
+    function getArcadeRank(score) {
+      if (score >= 90) {
+        return { title: 'Moon Legend', emoji: '👑', tagline: 'Unstoppable cosmic reflexes! Top-tier orbit mastery.' };
+      }
+      if (score >= 40) {
+        return { title: 'Astronaut', emoji: '🚀', tagline: 'Smooth flying! Dodging scams and stacking gems in orbit.' };
+      }
+      return { title: 'Rookie', emoji: '🛰️', tagline: 'Good warm-up flight! Build consecutive catches for x5 combos.' };
+    }
+
+    function getComboMultiplier(streak) {
+      if (streak >= 10) return 5;
+      if (streak >= 6) return 3;
+      if (streak >= 3) return 2;
+      return 1;
+    }
+
+    function startMoonCatcher() {
+      syncArcadeDailyDate();
+      stopArcadeLoop();
+
+      state.arcade.screen = 'playing';
+      render();
+
+      const canvas = document.getElementById('moon-catcher-canvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.max(280, Math.floor(rect.width));
+      canvas.height = 430;
+
+      arcadeRuntime.timeLeft = 45;
+      arcadeRuntime.score = 0;
+      arcadeRuntime.lives = 3;
+      arcadeRuntime.streak = 0;
+      arcadeRuntime.multiplier = 1;
+      arcadeRuntime.shakeTimer = 0;
+      arcadeRuntime.spawnTimer = 0;
+      arcadeRuntime.playerX = canvas.width / 2;
+      arcadeRuntime.keys = { left: false, right: false };
+      arcadeRuntime.items = [];
+      arcadeRuntime.particles = [];
+      arcadeRuntime.floatingTexts = [];
+      arcadeRuntime.lastFrameTime = performance.now();
+
+      bindArcadeInputs(canvas);
+      arcadeRuntime.rafId = requestAnimationFrame(loopMoonCatcher);
+    }
+
+    function stopArcadeLoop() {
+      if (arcadeRuntime.rafId !== null) {
+        cancelAnimationFrame(arcadeRuntime.rafId);
+        arcadeRuntime.rafId = null;
+      }
+    }
+
+    function spawnFallingObject(width, elapsed) {
+      const speedScale = 1 + (elapsed / 45) * 0.95;
+      const roll = Math.random();
+      let type = 'coin';
+      let radius = 14;
+      let baseVy = (165 + Math.random() * 55) * speedScale;
+
+      if (roll < 0.14) {
+        type = 'gem';
+        radius = 15;
+        baseVy = (210 + Math.random() * 60) * speedScale;
+      } else if (roll < 0.38) {
+        type = 'bomb';
+        radius = 16;
+        baseVy = (185 + Math.random() * 65) * speedScale;
+      }
+
+      const margin = radius + 12;
+      const x = margin + Math.random() * Math.max(20, width - margin * 2);
+
+      arcadeRuntime.items.push({
+        x,
+        y: -radius - 8,
+        r: radius,
+        vy: baseVy,
+        type,
+        spin: Math.random() * Math.PI * 2
+      });
+    }
+
+    function emitBurstParticles(x, y, color, count) {
+      if (prefersReducedMotion()) return;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const speed = 60 + Math.random() * 140;
+        arcadeRuntime.particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          color,
+          size: 2.5 + Math.random() * 3
+        });
+      }
+    }
+
+    function addFloatingScore(x, y, text, color) {
+      arcadeRuntime.floatingTexts.push({
+        x,
+        y,
+        vy: prefersReducedMotion() ? 0 : -55,
+        alpha: 1,
+        text,
+        color
+      });
+    }
+
+    function recordDailyCoinCatch(count) {
+      syncArcadeDailyDate();
+      state.arcade.dailyCoinsCaught += count;
+
+      const fillEl = document.getElementById('daily-mission-fill');
+      const labelEl = document.getElementById('daily-mission-count');
+      const clamped = Math.min(30, state.arcade.dailyCoinsCaught);
+      if (fillEl) fillEl.style.width = `${Math.round((clamped / 30) * 100)}%`;
+      if (labelEl) labelEl.textContent = `${clamped} / 30 coins`;
+
+      if (state.arcade.dailyCoinsCaught >= 30 && !state.arcade.dailyMissionClaimed) {
+        state.arcade.dailyMissionClaimed = true;
+        state.xp += 30;
+        updateHUD();
+        const badgeEl = document.getElementById('daily-mission-reward-pill');
+        if (badgeEl) {
+          badgeEl.textContent = '✅ +30 XP Claimed';
+          badgeEl.classList.add('claimed');
+        }
+        showToast('🎯 Daily Mission Complete! +30 XP awarded!');
+      }
+    }
+
+    function finishMoonCatcherRound() {
+      stopArcadeLoop();
+      const finalScore = arcadeRuntime.score;
+      state.arcade.lastScore = finalScore;
+      if (finalScore > state.arcade.bestScore) {
+        state.arcade.bestScore = finalScore;
+        safeStorageSet('mpmc_arcade_best', String(finalScore));
+      }
+
+      const xpEarned = Math.min(40, Math.floor(finalScore / 5));
+      state.arcade.lastXpEarned = xpEarned;
+      if (xpEarned > 0) {
+        state.xp += xpEarned;
+      }
+
+      let notes = [];
+      if (!state.badges.includes('Coin Catcher')) {
+        state.badges.push('Coin Catcher');
+        notes.push('🪙 Badge unlocked: "Coin Catcher"');
+      }
+      if (xpEarned > 0) {
+        notes.push(`⚡ +${xpEarned} XP from Arcade`);
+      }
+
+      updateHUD();
+      state.arcade.screen = 'gameover';
+      render();
+
+      if (notes.length > 0) {
+        showToast(notes.join(' • '));
+      }
+    }
+
+    function loopMoonCatcher(now) {
+      const canvas = document.getElementById('moon-catcher-canvas');
+      if (!canvas || state.arcade.screen !== 'playing' || state.activeTab !== 'arcade') {
+        stopArcadeLoop();
+        return;
+      }
+
+      const dt = Math.min(0.05, (now - arcadeRuntime.lastFrameTime) / 1000);
+      arcadeRuntime.lastFrameTime = now;
+
+      arcadeRuntime.timeLeft = Math.max(0, arcadeRuntime.timeLeft - dt);
+      if (arcadeRuntime.timeLeft <= 0 || arcadeRuntime.lives <= 0) {
+        finishMoonCatcherRound();
+        return;
+      }
+
+      const elapsed = 45 - arcadeRuntime.timeLeft;
+      const width = canvas.width;
+      const height = canvas.height;
+      const playerY = height - 46;
+
+      const moveSpeed = 370;
+      if (arcadeRuntime.keys.left) {
+        arcadeRuntime.playerX -= moveSpeed * dt;
+      }
+      if (arcadeRuntime.keys.right) {
+        arcadeRuntime.playerX += moveSpeed * dt;
+      }
+      const pad = arcadeRuntime.playerRadius + 8;
+      arcadeRuntime.playerX = Math.max(pad, Math.min(width - pad, arcadeRuntime.playerX));
+
+      const spawnInterval = Math.max(0.28, 0.68 - (elapsed / 45) * 0.34);
+      arcadeRuntime.spawnTimer += dt;
+      if (arcadeRuntime.spawnTimer >= spawnInterval) {
+        arcadeRuntime.spawnTimer = 0;
+        spawnFallingObject(width, elapsed);
+      }
+
+      for (let i = arcadeRuntime.items.length - 1; i >= 0; i--) {
+        const it = arcadeRuntime.items[i];
+        it.y += it.vy * dt;
+        it.spin += 3.5 * dt;
+
+        const dx = it.x - arcadeRuntime.playerX;
+        const dy = it.y - playerY;
+        const hitDist = it.r + arcadeRuntime.playerRadius;
+
+        if (dx * dx + dy * dy <= hitDist * hitDist) {
+          arcadeRuntime.items.splice(i, 1);
+
+          if (it.type === 'coin') {
+            arcadeRuntime.streak += 1;
+            arcadeRuntime.multiplier = getComboMultiplier(arcadeRuntime.streak);
+            const pts = 1 * arcadeRuntime.multiplier;
+            arcadeRuntime.score += pts;
+            emitBurstParticles(it.x, it.y, '#ffd43b', 12);
+            addFloatingScore(it.x, it.y - 10, `+${pts}`, '#ffd43b');
+            recordDailyCoinCatch(1);
+          } else if (it.type === 'gem') {
+            arcadeRuntime.streak += 1;
+            arcadeRuntime.multiplier = getComboMultiplier(arcadeRuntime.streak);
+            const pts = 5 * arcadeRuntime.multiplier;
+            arcadeRuntime.score += pts;
+            emitBurstParticles(it.x, it.y, '#d946ef', 18);
+            addFloatingScore(it.x, it.y - 10, `+${pts} GEM!`, '#f0abfc');
+          } else if (it.type === 'bomb') {
+            arcadeRuntime.streak = 0;
+            arcadeRuntime.multiplier = 1;
+            arcadeRuntime.lives -= 1;
+            arcadeRuntime.shakeTimer = prefersReducedMotion() ? 0 : 0.32;
+            emitBurstParticles(it.x, it.y, '#ff5c7c', 22);
+            addFloatingScore(it.x, it.y - 10, 'SCAM BOMB! -1 ❤️', '#ff5c7c');
+            if (arcadeRuntime.lives <= 0) {
+              finishMoonCatcherRound();
+              return;
+            }
+          }
+          continue;
+        }
+
+        if (it.y - it.r > height) {
+          if (it.type === 'coin' || it.type === 'gem') {
+            arcadeRuntime.streak = 0;
+            arcadeRuntime.multiplier = 1;
+          }
+          arcadeRuntime.items.splice(i, 1);
+        }
+      }
+
+      for (let i = arcadeRuntime.particles.length - 1; i >= 0; i--) {
+        const p = arcadeRuntime.particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.alpha -= 2.2 * dt;
+        if (p.alpha <= 0) arcadeRuntime.particles.splice(i, 1);
+      }
+
+      for (let i = arcadeRuntime.floatingTexts.length - 1; i >= 0; i--) {
+        const ft = arcadeRuntime.floatingTexts[i];
+        ft.y += ft.vy * dt;
+        ft.alpha -= 1.35 * dt;
+        if (ft.alpha <= 0) arcadeRuntime.floatingTexts.splice(i, 1);
+      }
+
+      if (arcadeRuntime.shakeTimer > 0) {
+        arcadeRuntime.shakeTimer = Math.max(0, arcadeRuntime.shakeTimer - dt);
+      }
+
+      drawMoonCatcherFrame(canvas);
+      arcadeRuntime.rafId = requestAnimationFrame(loopMoonCatcher);
+    }
+
+    function drawMoonCatcherFrame(canvas) {
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      const playerY = h - 46;
+
+      ctx.save();
+      ctx.clearRect(0, 0, w, h);
+
+      if (arcadeRuntime.shakeTimer > 0 && !prefersReducedMotion()) {
+        const mag = arcadeRuntime.shakeTimer * 26;
+        const ox = (Math.random() - 0.5) * mag;
+        const oy = (Math.random() - 0.5) * mag;
+        ctx.translate(ox, oy);
+      }
+
+      ctx.strokeStyle = 'rgba(125, 0, 255, 0.25)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, h - 18);
+      ctx.lineTo(w, h - 18);
+      ctx.stroke();
+
+      for (const it of arcadeRuntime.items) {
+        ctx.save();
+        ctx.translate(it.x, it.y);
+
+        if (it.type === 'coin') {
+          ctx.shadowColor = '#fbbf24';
+          ctx.shadowBlur = 12;
+          ctx.fillStyle = '#fbbf24';
+          ctx.beginPath();
+          ctx.arc(0, 0, it.r, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = '#fef08a';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(0, 0, it.r - 4, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.fillStyle = '#78350f';
+          ctx.font = '900 12px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('$', 0, 1);
+        } else if (it.type === 'gem') {
+          if (!prefersReducedMotion()) {
+            ctx.rotate(Math.sin(it.spin) * 0.25);
+          }
+          ctx.shadowColor = '#d946ef';
+          ctx.shadowBlur = 16;
+          ctx.fillStyle = '#c026d3';
+          ctx.beginPath();
+          ctx.moveTo(0, -it.r);
+          ctx.lineTo(it.r, 0);
+          ctx.lineTo(0, it.r);
+          ctx.lineTo(-it.r, 0);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = '#f5d0fe';
+          ctx.beginPath();
+          ctx.moveTo(0, -it.r * 0.55);
+          ctx.lineTo(it.r * 0.55, 0);
+          ctx.lineTo(0, it.r * 0.55);
+          ctx.lineTo(-it.r * 0.55, 0);
+          ctx.closePath();
+          ctx.fill();
+        } else if (it.type === 'bomb') {
+          ctx.shadowColor = '#ff5c7c';
+          ctx.shadowBlur = 15;
+          ctx.fillStyle = '#e11d48';
+          ctx.beginPath();
+          ctx.arc(0, 0, it.r, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = '#fecdd3';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '900 13px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('!', 0, 1);
+        }
+
+        ctx.restore();
+      }
+
+      // Draw Player: Glowing Purple Planet
+      ctx.save();
+      ctx.translate(arcadeRuntime.playerX, playerY);
+
+      ctx.shadowColor = '#7D00FF';
+      ctx.shadowBlur = 24;
+
+      ctx.strokeStyle = 'rgba(232, 121, 249, 0.75)';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.ellipse(0, 2, arcadeRuntime.playerRadius + 13, 8, -0.18, Math.PI, Math.PI * 2);
+      ctx.stroke();
+
+      const planetGrad = ctx.createRadialGradient(-7, -8, 4, 0, 0, arcadeRuntime.playerRadius);
+      planetGrad.addColorStop(0, '#e9d5ff');
+      planetGrad.addColorStop(0.45, '#9333ea');
+      planetGrad.addColorStop(1, '#4c0599');
+      ctx.fillStyle = planetGrad;
+      ctx.beginPath();
+      ctx.arc(0, 0, arcadeRuntime.playerRadius, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.ellipse(0, 2, arcadeRuntime.playerRadius + 13, 8, -0.18, 0, Math.PI);
+      ctx.stroke();
+
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(-6, -2, 2.5, 0, Math.PI * 2);
+      ctx.arc(6, -2, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+
+      for (const p of arcadeRuntime.particles) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      for (const ft of arcadeRuntime.floatingTexts) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, ft.alpha);
+        ctx.fillStyle = ft.color;
+        ctx.font = '900 14px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+      }
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(10, 7, 24, 0.78)';
+      roundRect(ctx, 8, 8, w - 16, 40, 12);
+      ctx.fill();
+
+      ctx.font = '900 13px system-ui, sans-serif';
+      ctx.textBaseline = 'middle';
+
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'left';
+      ctx.fillText(`SCORE: ${arcadeRuntime.score}`, 16, 28);
+
+      if (arcadeRuntime.multiplier > 1) {
+        ctx.fillStyle = '#f0abfc';
+        ctx.fillText(`x${arcadeRuntime.multiplier}`, 104, 28);
+      }
+
+      const hearts = '❤️'.repeat(arcadeRuntime.lives) + '🖤'.repeat(Math.max(0, 3 - arcadeRuntime.lives));
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#fef08a';
+      ctx.fillText(`${hearts} ${Math.ceil(arcadeRuntime.timeLeft)}s`, w - 14, 28);
+      ctx.restore();
+
+      ctx.restore();
+    }
+
+    function bindArcadeInputs(canvas) {
+      function setFromClientX(clientX) {
+        const rect = canvas.getBoundingClientRect();
+        const relX = ((clientX - rect.left) / rect.width) * canvas.width;
+        const pad = arcadeRuntime.playerRadius + 8;
+        arcadeRuntime.playerX = Math.max(pad, Math.min(canvas.width - pad, relX));
+      }
+
+      canvas.addEventListener('touchstart', e => {
+        if (e.touches.length > 0) setFromClientX(e.touches[0].clientX);
+      }, { passive: true });
+
+      canvas.addEventListener('touchmove', e => {
+        if (e.touches.length > 0) setFromClientX(e.touches[0].clientX);
+      }, { passive: true });
+
+      canvas.addEventListener('mousemove', e => {
+        if (state.arcade.screen === 'playing') {
+          setFromClientX(e.clientX);
+        }
+      });
+    }
+
+    window.addEventListener('keydown', e => {
+      if (state.activeTab !== 'arcade' || state.arcade.screen !== 'playing') return;
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+        arcadeRuntime.keys.left = true;
+        e.preventDefault();
+      } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+        arcadeRuntime.keys.right = true;
+        e.preventDefault();
+      }
+    });
+
+    window.addEventListener('keyup', e => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+        arcadeRuntime.keys.left = false;
+      } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+        arcadeRuntime.keys.right = false;
+      }
+    });
+
+    function shareArcadeScore() {
+      const score = state.arcade.lastScore;
+      const rank = getArcadeRank(score);
+      const text = `I scored ${score} pts (${rank.title}) in Moon Catcher at MoonPay Mission Control! Made with AI for @moonpay`;
+      const url = `https://x.com/intent/tweet?text=${encodeURIComponent(text)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    // =========================================================
+    // SCAM DETECTIVE LOGIC & TOUCH SWIPE (CLEANED UP LISTENERS)
+    // =========================================================
+    let activeDetectiveMouseMove = null;
+    let activeDetectiveMouseUp = null;
+
+    function cleanupDetectiveWindowListeners() {
+      if (activeDetectiveMouseMove) {
+        window.removeEventListener('mousemove', activeDetectiveMouseMove);
+        activeDetectiveMouseMove = null;
+      }
+      if (activeDetectiveMouseUp) {
+        window.removeEventListener('mouseup', activeDetectiveMouseUp);
+        activeDetectiveMouseUp = null;
+      }
+    }
+
+    function answerDetectiveCard(choice) {
+      const d = state.detective;
+      if (d.finished || d.lastChoice !== null) return;
+
+      const currentCard = d.deck[d.currentIndex];
+      const isCorrect = choice === currentCard.answer;
+      d.lastChoice = choice;
+      d.lastWasCorrect = isCorrect;
+      if (isCorrect) {
+        d.score += 1;
+      }
+
+      render();
+    }
+
+    function nextDetectiveCard() {
+      const d = state.detective;
+      if (d.currentIndex < d.deck.length - 1) {
+        d.currentIndex += 1;
+        d.lastChoice = null;
+        d.lastWasCorrect = null;
+        render();
+      } else {
+        d.finished = true;
+        if (d.score >= 9 && !state.detectiveRewardClaimed) {
+          state.detectiveRewardClaimed = true;
+          state.xp += 40;
+          if (!state.badges.includes('Scam Slayer')) {
+            state.badges.push('Scam Slayer');
+          }
+          updateHUD();
+          showToast('🕵️ +40 XP earned! Badge unlocked: "Scam Slayer"');
+        }
+        render();
+      }
+    }
+
+    function restartDetective() {
+      state.detective = createInitialDetectiveState();
+      render();
+    }
+
+    function getDetectiveRank(score) {
+      if (score >= 9) {
+        return {
+          title: 'Scam Slayer',
+          emoji: '🛡️',
+          tagline: 'Elite cyber-instincts! Nothing slips past your radar.'
+        };
+      }
+      if (score >= 5) {
+        return {
+          title: 'Rookie Detective',
+          emoji: '🔍',
+          tagline: 'Solid instincts — watch out for sneaky urgency & fake codes!'
+        };
+      }
+      return {
+        title: 'Easy Target',
+        emoji: '🎯',
+        tagline: 'Careful out there! Never share seed phrases, codes, or rush into links.'
+      };
+    }
+
+    function shareDetectiveScore() {
+      const d = state.detective;
+      const rank = getDetectiveRank(d.score);
+      const text = `I scored ${d.score}/${d.deck.length} (${rank.title}) on Scam Detective at MoonPay Mission Control! Made with AI for @moonpay`;
+      const url = `https://x.com/intent/tweet?text=${encodeURIComponent(text)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    function bindDetectiveSwipe() {
+      cleanupDetectiveWindowListeners();
+
+      const cardEl = document.getElementById('detective-swipe-card');
+      if (!cardEl) return;
+
+      const d = state.detective;
+      if (d.finished || d.lastChoice !== null) return;
+
+      const scamStamp = document.getElementById('stamp-scam');
+      const legitStamp = document.getElementById('stamp-legit');
+      let startX = 0;
+      let currentX = 0;
+      let isDragging = false;
+
+      function onStart(clientX) {
+        startX = clientX;
+        currentX = 0;
+        isDragging = true;
+        cardEl.classList.add('dragging');
+      }
+
+      function onMove(clientX) {
+        if (!isDragging) return;
+        currentX = clientX - startX;
+        const rotate = prefersReducedMotion() ? 0 : currentX * 0.05;
+        cardEl.style.transform = `translateX(${currentX}px) rotate(${rotate}deg)`;
+
+        if (currentX < -25) {
+          const op = Math.min(1, Math.abs(currentX) / 100);
+          if (scamStamp) scamStamp.style.opacity = op;
+          if (legitStamp) legitStamp.style.opacity = 0;
+        } else if (currentX > 25) {
+          const op = Math.min(1, currentX / 100);
+          if (legitStamp) legitStamp.style.opacity = op;
+          if (scamStamp) scamStamp.style.opacity = 0;
+        } else {
+          if (scamStamp) scamStamp.style.opacity = 0;
+          if (legitStamp) legitStamp.style.opacity = 0;
+        }
+      }
+
+      function onEnd() {
+        if (!isDragging) return;
+        isDragging = false;
+        cardEl.classList.remove('dragging');
+
+        if (currentX <= -85) {
+          if (!prefersReducedMotion()) {
+            cardEl.style.transform = 'translateX(-120%) rotate(-14deg)';
+          }
+          setTimeout(() => answerDetectiveCard('SCAM'), prefersReducedMotion() ? 10 : 140);
+        } else if (currentX >= 85) {
+          if (!prefersReducedMotion()) {
+            cardEl.style.transform = 'translateX(120%) rotate(14deg)';
+          }
+          setTimeout(() => answerDetectiveCard('LEGIT'), prefersReducedMotion() ? 10 : 140);
+        } else {
+          cardEl.style.transform = 'translateX(0px) rotate(0deg)';
+          if (scamStamp) scamStamp.style.opacity = 0;
+          if (legitStamp) legitStamp.style.opacity = 0;
+        }
+      }
+
+      cardEl.addEventListener('touchstart', e => {
+        if (e.touches.length === 1) onStart(e.touches[0].clientX);
+      }, { passive: true });
+
+      cardEl.addEventListener('touchmove', e => {
+        if (e.touches.length === 1) onMove(e.touches[0].clientX);
+      }, { passive: true });
+
+      cardEl.addEventListener('touchend', onEnd);
+
+      cardEl.addEventListener('mousedown', e => {
+        onStart(e.clientX);
+      });
+
+      activeDetectiveMouseMove = e => {
+        if (isDragging) onMove(e.clientX);
+      };
+      activeDetectiveMouseUp = () => {
+        if (isDragging) onEnd();
+      };
+
+      window.addEventListener('mousemove', activeDetectiveMouseMove);
+      window.addEventListener('mouseup', activeDetectiveMouseUp);
+    }
+
+    // =========================================================
+    // PRACTICE WALLET (SIMULATION) ENGINE
+    // =========================================================
+    function formatUSD(num) {
+      return '$' + Number(num).toLocaleString(undefined, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function formatUnits(num) {
+      if (num === 0) return '0.0000';
+      if (num >= 1) return num.toFixed(4);
+      return num.toFixed(6);
+    }
+
+    function getPortfolioMetrics() {
+      const w = state.walletData;
+      const btcVal = w.holdings.BTC * w.prices.BTC;
+      const ethVal = w.holdings.ETH * w.prices.ETH;
+      const solVal = w.holdings.SOL * w.prices.SOL;
+      const holdingsTotal = btcVal + ethVal + solVal;
+      const totalValue = w.cash + holdingsTotal;
+      const pnl = totalValue - w.startingCash;
+      const pnlPct = ((pnl / w.startingCash) * 100);
+      return {
+        btcVal,
+        ethVal,
+        solVal,
+        holdingsTotal,
+        totalValue,
+        pnl,
+        pnlPct
+      };
+    }
+
+    function buildSparklineSVG(points, strokeColor) {
+      if (!points || points.length < 2) return '';
+      const min = Math.min(...points);
+      const max = Math.max(...points);
+      const range = max - min || 1;
+      const width = 160;
+      const height = 36;
+      const pad = 4;
+
+      const coords = points.map((val, i) => {
+        const x = (i / (points.length - 1)) * width;
+        const y = height - pad - ((val - min) / range) * (height - pad * 2);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+
+      const lastPt = coords.split(' ').pop().split(',');
+      return `
+        <svg class="sparkline-svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none">
+          <polyline fill="none" stroke="${strokeColor}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="${coords}" />
+          <circle cx="${lastPt[0]}" cy="${lastPt[1]}" r="3.2" fill="${strokeColor}" />
+        </svg>
+      `;
+    }
+
+    function tickWalletPrices() {
+      const w = state.walletData;
+      ['BTC', 'ETH', 'SOL'].forEach(sym => {
+        const move = (Math.random() - 0.495) * 0.032;
+        const nextPrice = Math.max(1, +(w.prices[sym] * (1 + move)).toFixed(2));
+        w.prices[sym] = nextPrice;
+        w.history[sym].push(nextPrice);
+        if (w.history[sym].length > 20) {
+          w.history[sym].shift();
+        }
+      });
+
+      if (state.activeTab === 'wallet') {
+        updateWalletLiveDOM();
+      }
+    }
+
+    function triggerRandomMarketEvent() {
+      const w = state.walletData;
+      const ev = RANDOM_MARKET_EVENTS[Math.floor(Math.random() * RANDOM_MARKET_EVENTS.length)];
+      const sym = ev.asset;
+      const nextPrice = Math.max(1, +(w.prices[sym] * (1 + ev.pctChange)).toFixed(2));
+      w.prices[sym] = nextPrice;
+      w.history[sym].push(nextPrice);
+      if (w.history[sym].length > 20) {
+        w.history[sym].shift();
+      }
+      w.activeEvent = {
+        text: ev.text,
+        ts: Date.now()
+      };
+      w.nextEventCountdown = 30;
+
+      if (state.activeTab === 'wallet') {
+        updateWalletLiveDOM();
+      }
+    }
+
+    setInterval(() => {
+      tickWalletPrices();
+    }, 3000);
+
+    setInterval(() => {
+      const w = state.walletData;
+      w.nextEventCountdown -= 1;
+      if (w.nextEventCountdown <= 0) {
+        triggerRandomMarketEvent();
+      } else if (state.activeTab === 'wallet') {
+        const timerEl = document.getElementById('wallet-event-timer');
+        if (timerEl) timerEl.textContent = `Next event: ${w.nextEventCountdown}s`;
+      }
+    }, 1000);
+
+    function setWalletTradeMode(mode) {
+      state.walletData.tradeMode = mode;
+      if (mode === 'swap' && state.walletData.swapToAsset === state.walletData.selectedAsset) {
+        state.walletData.swapToAsset = state.walletData.selectedAsset === 'BTC' ? 'SOL' : 'BTC';
+      }
+      render();
+    }
+
+    function onWalletAssetChange(val) {
+      state.walletData.selectedAsset = val;
+      if (state.walletData.swapToAsset === val) {
+        state.walletData.swapToAsset = val === 'BTC' ? 'SOL' : 'BTC';
+      }
+      render();
+    }
+
+    function onWalletSwapToChange(val) {
+      state.walletData.swapToAsset = val;
+      updateTradePreview();
+    }
+
+    function onWalletAmountInput(val) {
+      state.walletData.tradeAmountInput = val;
+      updateTradePreview();
+    }
+
+    function setQuickTradePct(pct) {
+      const w = state.walletData;
+      if (w.tradeMode === 'buy') {
+        w.tradeAmountInput = (w.cash * pct).toFixed(2);
+      } else {
+        const assetValue = w.holdings[w.selectedAsset] * w.prices[w.selectedAsset];
+        w.tradeAmountInput = (assetValue * pct).toFixed(2);
+      }
+      const inputEl = document.getElementById('wallet-trade-amount');
+      if (inputEl) inputEl.value = w.tradeAmountInput;
+      updateTradePreview();
+    }
+
+    function updateTradePreview() {
+      const w = state.walletData;
+      const usd = Math.max(0, parseFloat(w.tradeAmountInput) || 0);
+      const previewEl = document.getElementById('trade-preview-text');
+      if (!previewEl) return;
+
+      const fromPrice = w.prices[w.selectedAsset];
+      const fromUnits = fromPrice > 0 ? usd / fromPrice : 0;
+
+      if (w.tradeMode === 'buy') {
+        previewEl.innerHTML = `<span>Est. Receive:</span> <strong>${formatUnits(fromUnits)} ${w.selectedAsset}</strong>`;
+      } else if (w.tradeMode === 'sell') {
+        previewEl.innerHTML = `<span>Est. Cash Out:</span> <strong>${formatUSD(usd)} (${formatUnits(fromUnits)} ${w.selectedAsset})</strong>`;
+      } else {
+        const toPrice = w.prices[w.swapToAsset];
+        const toUnits = toPrice > 0 ? usd / toPrice : 0;
+        previewEl.innerHTML = `<span>Swap Preview:</span> <strong>${formatUnits(fromUnits)} ${w.selectedAsset} → ${formatUnits(toUnits)} ${w.swapToAsset}</strong>`;
+      }
+    }
+
+    function executeWalletTrade(e) {
+      if (e) e.preventDefault();
+      const w = state.walletData;
+      const usd = parseFloat(w.tradeAmountInput);
+
+      if (Number.isNaN(usd) || usd <= 0) {
+        showToast('⚠️ Enter a simulated dollar amount above $0.');
+        return;
+      }
+
+      const asset = w.selectedAsset;
+      const price = w.prices[asset];
+
+      if (w.tradeMode === 'buy') {
+        if (usd > w.cash + 0.0001) {
+          showToast('⚠️ Not enough simulated cash for that buy.');
+          return;
+        }
+        const actualUsd = Math.min(usd, w.cash);
+        const unitsBought = actualUsd / price;
+        w.cash = +(w.cash - actualUsd).toFixed(2);
+        w.holdings[asset] = +(w.holdings[asset] + unitsBought).toFixed(8);
+        showToast(`✅ Bought ${formatUnits(unitsBought)} ${asset} for ${formatUSD(actualUsd)}`);
+      } else if (w.tradeMode === 'sell') {
+        const maxAssetUsd = w.holdings[asset] * price;
+        if (maxAssetUsd <= 0.0001 || usd > maxAssetUsd + 0.01) {
+          showToast(`⚠️ Not enough simulated ${asset} to sell ${formatUSD(usd)}.`);
+          return;
+        }
+        const actualUsd = Math.min(usd, maxAssetUsd);
+        const unitsSold = actualUsd / price;
+        w.holdings[asset] = Math.max(0, +(w.holdings[asset] - unitsSold).toFixed(8));
+        w.cash = +(w.cash + actualUsd).toFixed(2);
+        showToast(`✅ Sold ${formatUnits(unitsSold)} ${asset} for ${formatUSD(actualUsd)}`);
+      } else if (w.tradeMode === 'swap') {
+        const toAsset = w.swapToAsset;
+        if (asset === toAsset) {
+          showToast('⚠️ Choose two different assets to swap.');
+          return;
+        }
+        const maxAssetUsd = w.holdings[asset] * price;
+        if (maxAssetUsd <= 0.0001 || usd > maxAssetUsd + 0.01) {
+          showToast(`⚠️ Not enough simulated ${asset} to swap ${formatUSD(usd)}.`);
+          return;
+        }
+        const actualUsd = Math.min(usd, maxAssetUsd);
+        const unitsSold = actualUsd / price;
+        const unitsBought = actualUsd / w.prices[toAsset];
+        w.holdings[asset] = Math.max(0, +(w.holdings[asset] - unitsSold).toFixed(8));
+        w.holdings[toAsset] = +(w.holdings[toAsset] + unitsBought).toFixed(8);
+        showToast(`🔄 Swapped ${formatUnits(unitsSold)} ${asset} → ${formatUnits(unitsBought)} ${toAsset}`);
+      }
+
+      w.totalTrades += 1;
+      awardTradeRewards();
+      render();
+    }
+
+    function awardTradeRewards() {
+      const w = state.walletData;
+      const today = new Date().toDateString();
+      if (w.dailyTradeXpDate !== today) {
+        w.dailyTradeXpDate = today;
+        w.dailyTradeXpCount = 0;
+      }
+
+      let rewardNotes = [];
+      if (!state.badges.includes('First Trade')) {
+        state.badges.push('First Trade');
+        rewardNotes.push('🏅 Badge unlocked: "First Trade"');
+      }
+
+      if (w.dailyTradeXpCount < 5) {
+        w.dailyTradeXpCount += 1;
+        state.xp += 10;
+        updateHUD();
+        rewardNotes.push(`⚡ +10 XP (${w.dailyTradeXpCount}/5 today)`);
+      }
+
+      if (rewardNotes.length > 0) {
+        setTimeout(() => showToast(rewardNotes.join(' • ')), 350);
+      }
+    }
+
+    function resetPracticeWallet() {
+      const prevXpDate = state.walletData.dailyTradeXpDate;
+      const prevXpCount = state.walletData.dailyTradeXpCount;
+      state.walletData = createInitialWalletData();
+      state.walletData.dailyTradeXpDate = prevXpDate;
+      state.walletData.dailyTradeXpCount = prevXpCount;
+      showToast('🔄 Practice Wallet reset to $1,000 simulated cash.');
+      render();
+    }
+
+    function updateWalletLiveDOM() {
+      const w = state.walletData;
+      const metrics = getPortfolioMetrics();
+
+      const totalEl = document.getElementById('wallet-total-val');
+      const cashEl = document.getElementById('wallet-cash-val');
+      const pnlEl = document.getElementById('wallet-pnl-val');
+      if (totalEl) totalEl.textContent = formatUSD(metrics.totalValue);
+      if (cashEl) cashEl.textContent = formatUSD(w.cash);
+      if (pnlEl) {
+        const sign = metrics.pnl >= 0 ? '+' : '';
+        pnlEl.textContent = `${sign}${formatUSD(metrics.pnl)} (${sign}${metrics.pnlPct.toFixed(2)}%)`;
+        pnlEl.className = `stat-tile-value ${metrics.pnl >= 0 ? 'pnl-pos' : 'pnl-neg'}`;
+      }
+
+      ['BTC', 'ETH', 'SOL'].forEach(sym => {
+        const p = w.prices[sym];
+        const startP = FICTIONAL_STARTING_PRICES[sym];
+        const chgPct = ((p - startP) / startP) * 100;
+        const priceEl = document.getElementById(`market-price-${sym}`);
+        const deltaEl = document.getElementById(`market-delta-${sym}`);
+        const sparkEl = document.getElementById(`market-spark-${sym}`);
+
+        if (priceEl) priceEl.textContent = formatUSD(p);
+        if (deltaEl) {
+          const sign = chgPct >= 0 ? '+' : '';
+          deltaEl.textContent = `${sign}${chgPct.toFixed(2)}%`;
+          deltaEl.className = `asset-delta ${chgPct >= 0 ? 'delta-up' : 'delta-down'}`;
+        }
+        if (sparkEl) {
+          sparkEl.innerHTML = buildSparklineSVG(w.history[sym], WALLET_ASSETS_META[sym].color);
+        }
+
+        const holdValEl = document.getElementById(`holding-val-${sym}`);
+        if (holdValEl) {
+          holdValEl.textContent = formatUSD(w.holdings[sym] * p);
+        }
+      });
+
+      const eventHeadlineEl = document.getElementById('wallet-event-headline');
+      if (eventHeadlineEl) {
+        eventHeadlineEl.textContent = w.activeEvent.text;
+      }
+
+      updateTradePreview();
+    }
+
+    // =========================================================
+    // FEE EXPLORER CALCULATIONS & INTERACTIONS
+    // =========================================================
+    function calculateFeeBreakdown(amount, method) {
+      const ratePercent = method === 'card'
+        ? FEE_SETTINGS.cardRatePercent
+        : FEE_SETTINGS.bankRatePercent;
+
+      const serviceFee = +(amount * (ratePercent / 100)).toFixed(2);
+      const networkFee = +FEE_SETTINGS.networkFeeFlatUSD.toFixed(2);
+      const cryptoAmount = +Math.max(0, amount - serviceFee - networkFee).toFixed(2);
+
+      const cryptoPct = amount > 0 ? +((cryptoAmount / amount) * 100).toFixed(1) : 0;
+      const servicePct = amount > 0 ? +((serviceFee / amount) * 100).toFixed(1) : 0;
+      const networkPct = amount > 0 ? +((networkFee / amount) * 100).toFixed(1) : 0;
+
+      return {
+        amount,
+        method,
+        ratePercent,
+        cryptoAmount,
+        serviceFee,
+        networkFee,
+        cryptoPct,
+        servicePct,
+        networkPct
+      };
+    }
+
+    function getFunnyAmountLine(amount) {
+      if (amount <= 35) {
+        return "☕ Testing the waters with iced-coffee money — smart launchpad move!";
+      }
+      if (amount <= 120) {
+        return "🍕 Classic $100 test flight: big enough to feel real, small enough to sleep peacefully.";
+      }
+      if (amount <= 500) {
+        return "🚀 Skipping takeout all month to fuel the spaceship — respect!";
+      }
+      if (amount <= 2000) {
+        return "🛰️ Serious mission budget detected! Notice how that $1.50 network fee becomes tiny.";
+      }
+      return "🐋 Whale alert in Sector 7! Flat network fees are practically invisible at this altitude.";
+    }
+
+    function onFeeSliderInput(val) {
+      const parsed = Math.min(FEE_SETTINGS.maxAmount, Math.max(FEE_SETTINGS.minAmount, Number(val) || FEE_SETTINGS.minAmount));
+      state.feeAmount = parsed;
+
+      if (!state.feeSliderRewardClaimed) {
+        state.feeSliderRewardClaimed = true;
+        state.xp += 20;
+        if (!state.badges.includes('Fee Nerd')) {
+          state.badges.push('Fee Nerd');
+        }
+        updateHUD();
+        showToast('🤓 +20 XP earned! Badge unlocked: "Fee Nerd"');
+      }
+
+      updateFeeExplorerDOM();
+    }
+
+    function onFeeNumberInput(val) {
+      const num = Number(val);
+      if (Number.isNaN(num)) return;
+      const clamped = Math.min(FEE_SETTINGS.maxAmount, Math.max(FEE_SETTINGS.minAmount, num));
+      state.feeAmount = clamped;
+      updateFeeExplorerDOM();
+    }
+
+    function onFeeNumberBlur() {
+      const inputEl = document.getElementById('fee-number-input');
+      if (inputEl) {
+        inputEl.value = state.feeAmount;
+      }
+    }
+
+    function setFeeMethod(method) {
+      state.feeMethod = method;
+      document.getElementById('method-card-btn')?.classList.toggle('active', method === 'card');
+      document.getElementById('method-bank-btn')?.classList.toggle('active', method === 'bank');
+      updateFeeExplorerDOM();
+    }
+
+    function updateFeeExplorerDOM() {
+      const data = calculateFeeBreakdown(state.feeAmount, state.feeMethod);
+
+      const titleAmountEl = document.getElementById('fee-title-amount');
+      if (titleAmountEl) titleAmountEl.textContent = `$${data.amount.toLocaleString()}`;
+
+      const sliderEl = document.getElementById('fee-slider-input');
+      if (sliderEl && Number(sliderEl.value) !== data.amount) {
+        sliderEl.value = data.amount;
+      }
+      const numEl = document.getElementById('fee-number-input');
+      if (numEl && document.activeElement !== numEl) {
+        numEl.value = data.amount;
+      }
+
+      const bigNumEl = document.getElementById('big-crypto-output');
+      if (bigNumEl) {
+        bigNumEl.textContent = `$${data.cryptoAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      }
+      const quipEl = document.getElementById('fee-funny-quip');
+      if (quipEl) {
+        quipEl.textContent = getFunnyAmountLine(data.amount);
+      }
+
+      const barCrypto = document.getElementById('bar-seg-crypto');
+      const barService = document.getElementById('bar-seg-service');
+      const barNetwork = document.getElementById('bar-seg-network');
+      if (barCrypto && barService && barNetwork) {
+        barCrypto.style.width = `${data.cryptoPct}%`;
+        barService.style.width = `${data.servicePct}%`;
+        barNetwork.style.width = `${data.networkPct}%`;
+      }
+
+      const C = 2 * Math.PI * 64;
+      const lenCrypto = (data.cryptoPct / 100) * C;
+      const lenService = (data.servicePct / 100) * C;
+      const lenNetwork = (data.networkPct / 100) * C;
+
+      const donutCrypto = document.getElementById('donut-seg-crypto');
+      const donutService = document.getElementById('donut-seg-service');
+      const donutNetwork = document.getElementById('donut-seg-network');
+      const donutCenterPct = document.getElementById('donut-center-pct');
+
+      if (donutCrypto && donutService && donutNetwork) {
+        donutCrypto.setAttribute('stroke-dasharray', `${lenCrypto} ${C}`);
+        donutCrypto.setAttribute('stroke-dashoffset', '0');
+
+        donutService.setAttribute('stroke-dasharray', `${lenService} ${C}`);
+        donutService.setAttribute('stroke-dashoffset', `${-lenCrypto}`);
+
+        donutNetwork.setAttribute('stroke-dasharray', `${lenNetwork} ${C}`);
+        donutNetwork.setAttribute('stroke-dashoffset', `${-(lenCrypto + lenService)}`);
+      }
+      if (donutCenterPct) {
+        donutCenterPct.textContent = `${data.cryptoPct}%`;
+      }
+
+      const legCrypto = document.getElementById('legend-val-crypto');
+      const legService = document.getElementById('legend-val-service');
+      const legNetwork = document.getElementById('legend-val-network');
+
+      if (legCrypto) {
+        legCrypto.innerHTML = `$${data.cryptoAmount.toFixed(2)} <span class="legend-pct">(${data.cryptoPct}%)</span>`;
+      }
+      if (legService) {
+        legService.innerHTML = `$${data.serviceFee.toFixed(2)} <span class="legend-pct">(${data.ratePercent}%)</span>`;
+      }
+      if (legNetwork) {
+        legNetwork.innerHTML = `$${data.networkFee.toFixed(2)} <span class="legend-pct">(${data.networkPct}%)</span>`;
+      }
+    }
+
+    // =========================================================
+    // QUIZ LOGIC
+    // =========================================================
+    function startQuiz() {
+      state.quizStep = 'question';
+      state.currentQuestionIndex = 0;
+      state.scores = { BTC: 0, ETH: 0, SOL: 0, STABLE: 0 };
+      render();
+    }
+
+    function selectAnswer(coin) {
+      state.scores[coin] = (state.scores[coin] || 0) + 1;
+
+      if (state.currentQuestionIndex < QUIZ_QUESTIONS.length - 1) {
+        state.currentQuestionIndex += 1;
+        render();
+      } else {
+        state.quizStep = 'calculating';
+        render();
+        setTimeout(() => {
+          finalizeQuizResult();
+        }, prefersReducedMotion() ? 450 : 2000);
+      }
+    }
+
+    function finalizeQuizResult() {
+      const order = ['BTC', 'ETH', 'SOL', 'STABLE'];
+      let winnerKey = order[0];
+      let highest = -1;
+      for (const k of order) {
+        if (state.scores[k] > highest) {
+          highest = state.scores[k];
+          winnerKey = k;
+        }
+      }
+
+      const profile = CRYPTO_PROFILES[winnerKey];
+      state.quizResult = profile;
+      state.quizStep = 'result';
+
+      if (!state.quizRewardClaimed) {
+        state.quizRewardClaimed = true;
+        state.xp += 50;
+        if (!state.badges.includes('Self-aware')) {
+          state.badges.push('Self-aware');
+        }
+        updateHUD();
+        showToast('🎉 +50 XP earned! Badge unlocked: "Self-aware"');
+      }
+
+      render();
+    }
+
+    function shareOnX() {
+      if (!state.quizResult) return;
+      const text = `I'm ${state.quizResult.name}! Which crypto are you? Made with AI for @moonpay`;
+      const url = `https://x.com/intent/tweet?text=${encodeURIComponent(text)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    function downloadResultCard() {
+      if (!state.quizResult) return;
+      const res = state.quizResult;
+      const canvas = document.createElement('canvas');
+      canvas.width = 900;
+      canvas.height = 1120;
+      const ctx = canvas.getContext('2d');
+
+      const bgGrad = ctx.createLinearGradient(0, 0, 900, 1120);
+      bgGrad.addColorStop(0, '#090517');
+      bgGrad.addColorStop(0.5, '#160b33');
+      bgGrad.addColorStop(1, '#070410');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, 900, 1120);
+
+      ctx.fillStyle = 'rgba(255,255,255,0.75)';
+      for (let i = 0; i < 65; i++) {
+        const sx = (i * 137) % 860 + 20;
+        const sy = (i * 251) % 1080 + 20;
+        const sr = (i % 3) + 1;
+        ctx.beginPath();
+        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.save();
+      ctx.strokeStyle = '#7D00FF';
+      ctx.lineWidth = 6;
+      ctx.shadowColor = '#7D00FF';
+      ctx.shadowBlur = 28;
+      roundRect(ctx, 48, 48, 804, 1024, 38);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = 'rgba(18, 13, 38, 0.9)';
+      roundRect(ctx, 48, 48, 804, 1024, 38);
+      ctx.fill();
+
+      ctx.fillStyle = '#d8b4fe';
+      ctx.font = '800 22px system-ui, -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('MOONPAY MISSION CONTROL • WHICH CRYPTO ARE YOU?', 450, 115);
+
+      ctx.fillStyle = '#7D00FF';
+      roundRect(ctx, 110, 150, 160, 44, 22);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 20px monospace';
+      ctx.fillText(res.key, 190, 179);
+
+      ctx.fillStyle = 'rgba(255, 110, 199, 0.22)';
+      roundRect(ctx, 430, 150, 360, 44, 22);
+      ctx.fill();
+      ctx.fillStyle = '#ffb8e6';
+      ctx.font = '800 18px system-ui, -apple-system, sans-serif';
+      ctx.fillText(res.funStat, 610, 178);
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(125, 0, 255, 0.28)';
+      ctx.strokeStyle = res.accent;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(450, 320, 92, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.font = '92px system-ui, -apple-system, sans-serif';
+      ctx.fillText(res.emoji, 450, 352);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 48px system-ui, -apple-system, sans-serif';
+      ctx.fillText(res.name, 450, 475);
+
+      ctx.fillStyle = '#dcd4f7';
+      ctx.font = '600 23px system-ui, -apple-system, sans-serif';
+      const lines = res.description.split('\n');
+      lines.forEach((line, idx) => {
+        ctx.fillText(line, 450, 535 + idx * 34);
+      });
+
+      const traitWidth = 225;
+      const gap = 22;
+      const startX = (900 - (traitWidth * 3 + gap * 2)) / 2;
+      res.traits.forEach((trait, i) => {
+        const tx = startX + i * (traitWidth + gap);
+        ctx.fillStyle = 'rgba(255,255,255,0.08)';
+        ctx.strokeStyle = 'rgba(168,85,247,0.6)';
+        ctx.lineWidth = 2;
+        roundRect(ctx, tx, 635, traitWidth, 54, 16);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#f3e8ff';
+        ctx.font = '800 19px system-ui, -apple-system, sans-serif';
+        ctx.fillText(trait, tx + traitWidth / 2, 669);
+      });
+
+      ctx.fillStyle = 'rgba(9, 6, 20, 0.85)';
+      ctx.strokeStyle = 'rgba(125, 0, 255, 0.45)';
+      roundRect(ctx, 100, 735, 330, 120, 22);
+      ctx.fill();
+      ctx.stroke();
+
+      roundRect(ctx, 470, 735, 330, 120, 22);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#b5add4';
+      ctx.font = '800 17px system-ui, -apple-system, sans-serif';
+      ctx.fillText('BEST FRIEND COIN', 265, 775);
+      ctx.fillText('ENEMY COIN', 635, 775);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 21px system-ui, -apple-system, sans-serif';
+      ctx.fillText(res.bestFriend, 265, 818);
+      ctx.fillText(res.enemy, 635, 818);
+
+      ctx.fillStyle = '#a78bfa';
+      ctx.font = '700 19px system-ui, -apple-system, sans-serif';
+      ctx.fillText('Made with AI for @moonpay • Simulation & Entertainment Only', 450, 995);
+
+      const link = document.createElement('a');
+      link.download = `moonpay-crypto-${res.key.toLowerCase()}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('📥 Result card saved as PNG!');
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    // =========================================================
+    // VIEWS RENDERING
+    // =========================================================
+    function renderHome() {
+      const hasSelfAware = state.badges.includes('Self-aware');
+      const hasFeeNerd = state.badges.includes('Fee Nerd');
+      const hasFirstTrade = state.badges.includes('First Trade');
+      const hasScamSlayer = state.badges.includes('Scam Slayer');
+      const hasCoinCatcher = state.badges.includes('Coin Catcher');
+      const walletMetrics = getPortfolioMetrics();
+
+      return `
+        <section class="card landing-hero">
+          <div class="retro-kicker">✦ HELLO AND ✦</div>
+          <h1 class="retro-title">MOONPAY<br>MISSION CONTROL</h1>
+
+          <div class="retro-stars" aria-hidden="true">
+            <svg class="retro-star" width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 0 L14.8 9.2 L24 12 L14.8 14.8 L12 24 L9.2 14.8 L0 12 L9.2 9.2 Z"/>
+            </svg>
+            <svg class="retro-star" width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 0 L14.8 9.2 L24 12 L14.8 14.8 L12 24 L9.2 14.8 L0 12 L9.2 9.2 Z"/>
+            </svg>
+            <svg class="retro-star" width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 0 L14.8 9.2 L24 12 L14.8 14.8 L12 24 L9.2 14.8 L0 12 L9.2 9.2 Z"/>
+            </svg>
+          </div>
+
+          <p class="hero-sub">
+            Welcome aboard the interactive MoonPay AI prompt competition deck. Discover your crypto persona, explore example fees, practice trading, spot scams, and play Moon Catcher.
+          </p>
+
+          <div class="hero-actions">
+            <button class="btn btn-primary" onclick="switchTab('quiz')">
+              🪐 Crypto Quiz
+            </button>
+            <button class="btn btn-secondary" onclick="switchTab('fees')">
+              💸 Fee Explorer
+            </button>
+            <button class="btn btn-secondary" onclick="switchTab('wallet')">
+              👛 Practice Wallet
+            </button>
+            <button class="btn btn-secondary" onclick="switchTab('detective')">
+              🕵️ Scam Detective
+            </button>
+            <button class="btn btn-secondary" onclick="switchTab('arcade')">
+              🕹️ Moon Catcher
+            </button>
+          </div>
+        </section>
+
+        <div class="status-strip">
+          <div class="mini-panel">
+            <div class="mini-panel-title">Mission Badges</div>
+            <div class="badge-list">
+              <span class="badge-chip ${hasSelfAware ? '' : 'locked'}">
+                ${hasSelfAware ? '🧠 Self-aware' : '🔒 Self-aware'}
+              </span>
+              <span class="badge-chip ${hasFeeNerd ? '' : 'locked'}">
+                ${hasFeeNerd ? '🤓 Fee Nerd' : '🔒 Fee Nerd'}
+              </span>
+              <span class="badge-chip ${hasFirstTrade ? '' : 'locked'}">
+                ${hasFirstTrade ? '🏅 First Trade' : '🔒 First Trade'}
+              </span>
+              <span class="badge-chip ${hasScamSlayer ? '' : 'locked'}">
+                ${hasScamSlayer ? '🕵️ Scam Slayer' : '🔒 Scam Slayer'}
+              </span>
+              <span class="badge-chip ${hasCoinCatcher ? '' : 'locked'}">
+                ${hasCoinCatcher ? '🪙 Coin Catcher' : '🔒 Coin Catcher'}
+              </span>
+            </div>
+          </div>
+
+          <div class="mini-panel">
+            <div class="mini-panel-title">Flight Telemetry</div>
+            <div style="font-size: 13px; font-weight: 800; color: #e9d8fd; display: flex; flex-direction: column; gap: 5px;">
+              <div>
+                ${state.quizResult
+                  ? `${state.quizResult.emoji} Persona: ${state.quizResult.name}`
+                  : '🪐 Persona: Take the Crypto Quiz'}
+              </div>
+              <div>
+                👛 Sim Wallet: ${formatUSD(walletMetrics.totalValue)} (${state.walletData.totalTrades} trades)
+              </div>
+              <div>
+                🕹️ Arcade Best: ${state.arcade.bestScore} pts (${getArcadeRank(state.arcade.bestScore).title})
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderQuiz() {
+      if (state.quizStep === 'start') {
+        return `
+          <section class="card quiz-start-box">
+            <div class="quiz-pill">🪐 7 QUESTIONS • +50 XP REWARD</div>
+            <h2 class="quiz-hook">Which <span>Crypto</span> Are You?</h2>
+            <p class="quiz-desc">
+              Are you an unshakeable mountain, a 12-tab chaos builder, a 3%-battery speedrunner, or a calm navigator? Answer 7 quick scenarios to reveal your cosmic coin alter-ego.
+            </p>
+            <button class="btn btn-primary" onclick="startQuiz()">
+              🚀 Start Personality Scan
+            </button>
+          </section>
+        `;
+      }
+
+      if (state.quizStep === 'question') {
+        const idx = state.currentQuestionIndex;
+        const item = QUIZ_QUESTIONS[idx];
+        const pct = Math.round(((idx + 1) / QUIZ_QUESTIONS.length) * 100);
+
+        return `
+          <section class="card">
+            <div class="progress-wrap">
+              <div class="progress-meta">
+                <span>Question ${idx + 1} of ${QUIZ_QUESTIONS.length}</span>
+                <span>${pct}%</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width: ${pct}%;"></div>
+              </div>
+            </div>
+
+            <h2 class="question-text">${item.q}</h2>
+
+            <div class="options-grid">
+              ${item.options.map(opt => `
+                <button class="option-btn" onclick="selectAnswer('${opt.coin}')">
+                  <span class="option-letter">${opt.letter}</span>
+                  <span>${opt.text}</span>
+                </button>
+              `).join('')}
+            </div>
+          </section>
+        `;
+      }
+
+      if (state.quizStep === 'calculating') {
+        return `
+          <section class="card calc-screen">
+            <div class="planet-loader" aria-hidden="true">
+              <div class="planet-ring">
+                <div class="planet-moon"></div>
+              </div>
+              <div class="planet-core"></div>
+            </div>
+            <h2 class="calc-title">Calculating...</h2>
+            <p class="calc-sub">Scanning your Friday night habits &amp; battery anxiety across the galaxy...</p>
+          </section>
+        `;
+      }
+
+      if (state.quizStep === 'result' && state.quizResult) {
+        const r = state.quizResult;
+        const formattedDesc = r.description.replace('\n', '<br>');
+        return `
+          <section class="result-card">
+            <div class="result-top-row">
+              <span class="ticker-badge">${r.key} ARCHETYPE</span>
+              <span class="fun-stat-pill">${r.funStat}</span>
+            </div>
+
+            <div class="mascot-wrap" aria-hidden="true">
+              ${getMascotSVG(r.key)}
+            </div>
+
+            <h2 class="result-name">${r.emoji} ${r.name}</h2>
+            <p class="result-desc">${formattedDesc}</p>
+
+            <div class="traits-row">
+              ${r.traits.map(t => `<span class="trait-pill">✦ ${t}</span>`).join('')}
+            </div>
+
+            <div class="matchup-grid">
+              <div class="matchup-box">
+                <div class="matchup-label">💚 Best Friend Coin</div>
+                <div class="matchup-val">${r.bestFriend}</div>
+              </div>
+              <div class="matchup-box">
+                <div class="matchup-label">⚡ Enemy Coin</div>
+                <div class="matchup-val">${r.enemy}</div>
+              </div>
+            </div>
+
+            <div class="result-actions">
+              <button class="btn btn-x" onclick="shareOnX()">
+                𝕏 Share on X
+              </button>
+              <button class="btn btn-primary" onclick="downloadResultCard()">
+                📥 Download my card
+              </button>
+              <button class="btn btn-secondary btn-play-again" onclick="startQuiz()">
+                🔄 Play again
+              </button>
+            </div>
+          </section>
+        `;
+      }
+
+      return '';
+    }
+
+    function renderFeeExplorer() {
+      const data = calculateFeeBreakdown(state.feeAmount, state.feeMethod);
+      const C = 2 * Math.PI * 64;
+      const lenCrypto = (data.cryptoPct / 100) * C;
+      const lenService = (data.servicePct / 100) * C;
+      const lenNetwork = (data.networkPct / 100) * C;
+
+      return `
+        <section class="card">
+          <div class="fee-header">
+            <div class="quiz-pill">💸 INTERACTIVE BREAKDOWN • +20 XP SLIDER BONUS</div>
+            <h2 class="fee-title">Where does your <span id="fee-title-amount">$${data.amount.toLocaleString()}</span> go?</h2>
+            <p class="fee-subtitle">Slide or type an amount to visualize how a simulated purchase splits into crypto and fees.</p>
+          </div>
+
+          <div class="fee-controls-grid">
+            <div class="control-box">
+              <div class="amount-top-row">
+                <label class="control-label" for="fee-number-input">Purchase Amount</label>
+                <div class="amount-input-wrap">
+                  <span class="amount-prefix">$</span>
+                  <input
+                    id="fee-number-input"
+                    class="amount-number-input"
+                    type="number"
+                    min="${FEE_SETTINGS.minAmount}"
+                    max="${FEE_SETTINGS.maxAmount}"
+                    step="1"
+                    value="${data.amount}"
+                    oninput="onFeeNumberInput(this.value)"
+                    onblur="onFeeNumberBlur()"
+                  />
+                </div>
+              </div>
+
+              <input
+                id="fee-slider-input"
+                class="fee-slider"
+                type="range"
+                min="${FEE_SETTINGS.minAmount}"
+                max="${FEE_SETTINGS.maxAmount}"
+                step="5"
+                value="${data.amount}"
+                aria-label="Purchase amount slider"
+                oninput="onFeeSliderInput(this.value)"
+              />
+              <div class="slider-ticks">
+                <span>$${FEE_SETTINGS.minAmount}</span>
+                <span>$1,000</span>
+                <span>$2,500</span>
+                <span>$${FEE_SETTINGS.maxAmount.toLocaleString()}</span>
+              </div>
+            </div>
+
+            <div class="control-box">
+              <div class="control-label">Payment Method (Example Rates)</div>
+              <div class="method-toggle">
+                <button
+                  id="method-card-btn"
+                  class="method-btn ${data.method === 'card' ? 'active' : ''}"
+                  onclick="setFeeMethod('card')"
+                >
+                  <span>💳 Card</span>
+                  <span class="rate-sub">Example ${FEE_SETTINGS.cardRatePercent}% service fee</span>
+                </button>
+                <button
+                  id="method-bank-btn"
+                  class="method-btn ${data.method === 'bank' ? 'active' : ''}"
+                  onclick="setFeeMethod('bank')"
+                >
+                  <span>🏦 Bank transfer</span>
+                  <span class="rate-sub">Example ${FEE_SETTINGS.bankRatePercent}% service fee</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="big-receive-box">
+            <div class="big-receive-label">Simulated Estimate</div>
+            <div class="big-receive-number">
+              You'd receive about <span class="crypto-hl" id="big-crypto-output">$${data.cryptoAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span> of crypto
+            </div>
+            <div class="funny-quip" id="fee-funny-quip">${getFunnyAmountLine(data.amount)}</div>
+          </div>
+
+          <div class="stacked-section">
+            <div class="stacked-header">
+              <span>Split Overview</span>
+              <span>100% of $${data.amount.toLocaleString()}</span>
+            </div>
+            <div class="stacked-track" role="img" aria-label="Stacked breakdown of crypto received versus fees">
+              <div id="bar-seg-crypto" class="stacked-seg seg-crypto" style="width: ${data.cryptoPct}%;"></div>
+              <div id="bar-seg-service" class="stacked-seg seg-service" style="width: ${data.servicePct}%;"></div>
+              <div id="bar-seg-network" class="stacked-seg seg-network" style="width: ${data.networkPct}%;"></div>
+            </div>
+          </div>
+
+          <div class="visual-breakdown-grid">
+            <div class="donut-box">
+              <svg class="donut-svg" viewBox="0 0 160 160">
+                <circle class="donut-ring-bg" cx="80" cy="80" r="64" />
+                <circle
+                  id="donut-seg-crypto"
+                  class="donut-segment"
+                  cx="80"
+                  cy="80"
+                  r="64"
+                  stroke="#14f195"
+                  stroke-dasharray="${lenCrypto} ${C}"
+                  stroke-dashoffset="0"
+                />
+                <circle
+                  id="donut-seg-service"
+                  class="donut-segment"
+                  cx="80"
+                  cy="80"
+                  r="64"
+                  stroke="#a855f7"
+                  stroke-dasharray="${lenService} ${C}"
+                  stroke-dashoffset="${-lenCrypto}"
+                />
+                <circle
+                  id="donut-seg-network"
+                  class="donut-segment"
+                  cx="80"
+                  cy="80"
+                  r="64"
+                  stroke="#fbbf24"
+                  stroke-dasharray="${lenNetwork} ${C}"
+                  stroke-dashoffset="${-(lenCrypto + lenService)}"
+                />
+              </svg>
+              <div class="donut-center-text">
+                <div class="donut-center-pct" id="donut-center-pct">${data.cryptoPct}%</div>
+                <div class="donut-center-sub">To Crypto</div>
+              </div>
+            </div>
+
+            <div class="legend-list">
+              <div class="legend-item">
+                <div class="legend-left">
+                  <span class="legend-dot" style="background: #14f195;"></span>
+                  <span>Becomes crypto</span>
+                </div>
+                <div class="legend-right" id="legend-val-crypto">
+                  $${data.cryptoAmount.toFixed(2)} <span class="legend-pct">(${data.cryptoPct}%)</span>
+                </div>
+              </div>
+
+              <div class="legend-item">
+                <div class="legend-left">
+                  <span class="legend-dot" style="background: #a855f7;"></span>
+                  <span>Service fee</span>
+                </div>
+                <div class="legend-right" id="legend-val-service">
+                  $${data.serviceFee.toFixed(2)} <span class="legend-pct">(${data.ratePercent}%)</span>
+                </div>
+              </div>
+
+              <div class="legend-item">
+                <div class="legend-left">
+                  <span class="legend-dot" style="background: #fbbf24;"></span>
+                  <span>Network fee</span>
+                </div>
+                <div class="legend-right" id="legend-val-network">
+                  $${data.networkFee.toFixed(2)} <span class="legend-pct">(${data.networkPct}%)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="example-note">
+            Example rates only. Real fees vary by method, country and time.
+          </div>
+        </section>
+      `;
+    }
+
+    function renderWallet() {
+      const w = state.walletData;
+      const metrics = getPortfolioMetrics();
+      const pnlSign = metrics.pnl >= 0 ? '+' : '';
+      const otherAssets = ['BTC', 'ETH', 'SOL'].filter(s => s !== w.selectedAsset);
+
+      const usdPreview = Math.max(0, parseFloat(w.tradeAmountInput) || 0);
+      const fromUnits = w.prices[w.selectedAsset] > 0 ? usdPreview / w.prices[w.selectedAsset] : 0;
+      let previewHTML = `<span>Est. Receive:</span> <strong>${formatUnits(fromUnits)} ${w.selectedAsset}</strong>`;
+      if (w.tradeMode === 'sell') {
+        previewHTML = `<span>Est. Cash Out:</span> <strong>${formatUSD(usdPreview)} (${formatUnits(fromUnits)} ${w.selectedAsset})</strong>`;
+      } else if (w.tradeMode === 'swap') {
+        const toUnits = w.prices[w.swapToAsset] > 0 ? usdPreview / w.prices[w.swapToAsset] : 0;
+        previewHTML = `<span>Swap Preview:</span> <strong>${formatUnits(fromUnits)} ${w.selectedAsset} → ${formatUnits(toUnits)} ${w.swapToAsset}</strong>`;
+      }
+
+      return `
+        <section class="card">
+          <div class="sim-banner" role="alert">
+            ⚠️ SIMULATION - NOT REAL MONEY ⚠️
+          </div>
+
+          <div class="wallet-top-header">
+            <div>
+              <h2 class="wallet-title">Practice Wallet <span>(simulation)</span></h2>
+              <div style="font-size: 12.5px; color: var(--text-muted); font-weight: 700;">
+                +10 XP per trade (up to 5x/day) • Unlocks "First Trade" badge
+              </div>
+            </div>
+            <button class="btn btn-danger-soft" onclick="resetPracticeWallet()">
+              🔄 Reset ($1,000)
+            </button>
+          </div>
+
+          <div class="event-card" aria-live="polite">
+            <div style="min-width: 0; flex: 1;">
+              <div class="event-badge">📡 Galactic News Feed</div>
+              <div class="event-headline" id="wallet-event-headline">${w.activeEvent.text}</div>
+            </div>
+            <div class="event-timer-pill" id="wallet-event-timer">Next event: ${w.nextEventCountdown}s</div>
+          </div>
+
+          <div class="portfolio-summary-grid">
+            <div class="stat-tile">
+              <div class="stat-tile-label">Total Portfolio</div>
+              <div class="stat-tile-value" id="wallet-total-val">${formatUSD(metrics.totalValue)}</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-tile-label">Fake Cash</div>
+              <div class="stat-tile-value" id="wallet-cash-val">${formatUSD(w.cash)}</div>
+            </div>
+            <div class="stat-tile full-span-mobile">
+              <div class="stat-tile-label">Profit / Loss</div>
+              <div class="stat-tile-value ${metrics.pnl >= 0 ? 'pnl-pos' : 'pnl-neg'}" id="wallet-pnl-val">
+                ${pnlSign}${formatUSD(metrics.pnl)} (${pnlSign}${metrics.pnlPct.toFixed(2)}%)
+              </div>
+            </div>
+          </div>
+
+          <div class="section-subhead">
+            <span>Fictional Live Prices (3s Tick)</span>
+            <span>Sparklines</span>
+          </div>
+          <div class="market-grid">
+            ${['BTC', 'ETH', 'SOL'].map(sym => {
+              const meta = WALLET_ASSETS_META[sym];
+              const price = w.prices[sym];
+              const startP = FICTIONAL_STARTING_PRICES[sym];
+              const chgPct = ((price - startP) / startP) * 100;
+              const sign = chgPct >= 0 ? '+' : '';
+              return `
+                <div class="asset-card">
+                  <div class="asset-card-top">
+                    <div class="asset-id">
+                      <span>${meta.emoji}</span>
+                      <span>${sym}</span>
+                    </div>
+                    <span id="market-delta-${sym}" class="asset-delta ${chgPct >= 0 ? 'delta-up' : 'delta-down'}">
+                      ${sign}${chgPct.toFixed(2)}%
+                    </span>
+                  </div>
+                  <div class="asset-price-row">
+                    <div class="asset-price" id="market-price-${sym}">${formatUSD(price)}</div>
+                  </div>
+                  <div id="market-spark-${sym}">
+                    ${buildSparklineSVG(w.history[sym], meta.color)}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="section-subhead">
+            <span>Simulated Trade Desk</span>
+            <span>XP trades: ${w.dailyTradeXpCount}/5</span>
+          </div>
+          <form class="trade-box" onsubmit="executeWalletTrade(event)">
+            <div class="trade-mode-tabs">
+              <button type="button" class="trade-mode-btn ${w.tradeMode === 'buy' ? 'active' : ''}" onclick="setWalletTradeMode('buy')">
+                🟢 Buy
+              </button>
+              <button type="button" class="trade-mode-btn ${w.tradeMode === 'sell' ? 'active' : ''}" onclick="setWalletTradeMode('sell')">
+                🔴 Sell
+              </button>
+              <button type="button" class="trade-mode-btn ${w.tradeMode === 'swap' ? 'active' : ''}" onclick="setWalletTradeMode('swap')">
+                🔄 Swap
+              </button>
+            </div>
+
+            <div class="trade-form-grid">
+              <div class="form-field">
+                <label for="wallet-asset-select">
+                  ${w.tradeMode === 'buy' ? 'Asset to Buy' : (w.tradeMode === 'sell' ? 'Asset to Sell' : 'From Asset')}
+                </label>
+                <select id="wallet-asset-select" class="sim-select" onchange="onWalletAssetChange(this.value)">
+                  ${['BTC', 'ETH', 'SOL'].map(sym => `
+                    <option value="${sym}" ${w.selectedAsset === sym ? 'selected' : ''}>
+                      ${WALLET_ASSETS_META[sym].emoji} ${sym} (${formatUSD(w.prices[sym])})
+                    </option>
+                  `).join('')}
+                </select>
+              </div>
+
+              ${w.tradeMode === 'swap' ? `
+                <div class="form-field">
+                  <label for="wallet-swap-to">To Asset</label>
+                  <select id="wallet-swap-to" class="sim-select" onchange="onWalletSwapToChange(this.value)">
+                    ${otherAssets.map(sym => `
+                      <option value="${sym}" ${w.swapToAsset === sym ? 'selected' : ''}>
+                        ${WALLET_ASSETS_META[sym].emoji} ${sym} (${formatUSD(w.prices[sym])})
+                      </option>
+                    `).join('')}
+                  </select>
+                </div>
+              ` : ''}
+
+              <div class="form-field ${w.tradeMode === 'swap' ? 'span-desktop-2' : ''}">
+                <label for="wallet-trade-amount">Amount (USD Equivalent)</label>
+                <input
+                  id="wallet-trade-amount"
+                  class="sim-input"
+                  type="number"
+                  min="0.01"
+                  step="any"
+                  value="${w.tradeAmountInput}"
+                  oninput="onWalletAmountInput(this.value)"
+                  placeholder="100"
+                />
+                <div class="quick-pct-row">
+                  <button type="button" class="quick-chip" onclick="setQuickTradePct(0.25)">25%</button>
+                  <button type="button" class="quick-chip" onclick="setQuickTradePct(0.5)">50%</button>
+                  <button type="button" class="quick-chip" onclick="setQuickTradePct(1)">MAX</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="trade-preview-line" id="trade-preview-text">
+              ${previewHTML}
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%;">
+              ${w.tradeMode === 'buy'
+                ? `🚀 Execute Simulated Buy (${w.selectedAsset})`
+                : (w.tradeMode === 'sell'
+                  ? `💸 Execute Simulated Sell (${w.selectedAsset})`
+                  : `🔄 Execute Simulated Swap (${w.selectedAsset} → ${w.swapToAsset})`)}
+            </button>
+          </form>
+
+          <div class="section-subhead">
+            <span>Your Simulated Holdings</span>
+            <span>Live Valuation</span>
+          </div>
+          <div class="holdings-list">
+            <div class="holding-row">
+              <div class="holding-left">
+                <div class="holding-icon">💵</div>
+                <div>
+                  <div class="holding-name">Fake Cash (USD)</div>
+                  <div class="holding-units">Available buying power</div>
+                </div>
+              </div>
+              <div class="holding-right">${formatUSD(w.cash)}</div>
+            </div>
+
+            ${['BTC', 'ETH', 'SOL'].map(sym => {
+              const meta = WALLET_ASSETS_META[sym];
+              const units = w.holdings[sym];
+              const val = units * w.prices[sym];
+              return `
+                <div class="holding-row">
+                  <div class="holding-left">
+                    <div class="holding-icon">${meta.emoji}</div>
+                    <div>
+                      <div class="holding-name">${meta.name}</div>
+                      <div class="holding-units">${formatUnits(units)} ${sym}</div>
+                    </div>
+                  </div>
+                  <div class="holding-right" id="holding-val-${sym}">${formatUSD(val)}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="example-note">
+            Past simulated results don't predict anything. This is not trading advice.
+          </div>
+        </section>
+      `;
+    }
+
+    function renderDetective() {
+      const d = state.detective;
+
+      if (d.finished) {
+        const rank = getDetectiveRank(d.score);
+        const earnedBonus = d.score >= 9;
+        return `
+          <section class="card detective-summary-card">
+            <div class="quiz-pill">🕵️ CASE FILE CLOSED • 12/12 INSPECTED</div>
+            <div class="detective-final-score">${d.score} / ${d.deck.length}</div>
+            <div>
+              <span class="rank-badge-hero">${rank.emoji} ${rank.title}</span>
+            </div>
+            <p class="quiz-desc" style="margin-bottom: 18px;">
+              ${rank.tagline}<br>
+              <strong style="color: #e9d8fd;">
+                ${earnedBonus
+                  ? '🎉 9+ correct! +40 XP & "Scam Slayer" badge unlocked!'
+                  : 'Score 9 or more out of 12 to unlock +40 XP & the "Scam Slayer" badge!'}
+              </strong>
+            </p>
+
+            <div class="hero-actions">
+              <button class="btn btn-x" onclick="shareDetectiveScore()">
+                𝕏 Share my score
+              </button>
+              <button class="btn btn-primary" onclick="restartDetective()">
+                🔄 Play again (Reshuffle)
+              </button>
+            </div>
+          </section>
+        `;
+      }
+
+      const card = d.deck[d.currentIndex];
+      const answered = d.lastChoice !== null;
+      const pct = Math.round(((d.currentIndex + (answered ? 1 : 0)) / d.deck.length) * 100);
+      const cardStatusClass = answered
+        ? (d.lastWasCorrect ? 'answered-correct' : 'answered-wrong')
+        : '';
+
+      return `
+        <section class="card">
+          <div class="detective-header">
+            <div class="quiz-pill">🕵️ SWIPE LEFT: SCAM • SWIPE RIGHT: LEGIT</div>
+            <h2 class="detective-title">Scam <span>Detective</span></h2>
+          </div>
+
+          <div class="detective-status-bar">
+            <span>Case ${d.currentIndex + 1} of ${d.deck.length}</span>
+            <span>Score: ${d.score} • Goal: 9+</span>
+          </div>
+
+          <div class="progress-track" style="margin-bottom: 14px;">
+            <div class="progress-fill" style="width: ${pct}%;"></div>
+          </div>
+
+          <div class="swipe-stage">
+            <div id="detective-swipe-card" class="swipe-card ${cardStatusClass}">
+              <div id="stamp-scam" class="swipe-stamp stamp-scam">🚨 SCAM</div>
+              <div id="stamp-legit" class="swipe-stamp stamp-legit">✅ LEGIT</div>
+
+              <div class="case-meta-top">
+                <span>Incoming Signal #${d.currentIndex + 1}</span>
+                <span>${answered ? `Verdict: ${card.answer}` : 'Swipe or Tap'}</span>
+              </div>
+
+              <div class="message-bubble">
+                ${card.message}
+              </div>
+
+              <div class="swipe-hint-row">
+                <span>👈 Left = SCAM</span>
+                <span>Right = LEGIT 👉</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="detective-btn-row">
+            <button
+              class="btn btn-scam"
+              ${answered ? 'disabled' : ''}
+              onclick="answerDetectiveCard('SCAM')"
+            >
+              🚨 SCAM
+            </button>
+            <button
+              class="btn btn-legit"
+              ${answered ? 'disabled' : ''}
+              onclick="answerDetectiveCard('LEGIT')"
+            >
+              ✅ LEGIT
+            </button>
+          </div>
+
+          ${answered ? `
+            <div class="flag-feedback-box ${d.lastWasCorrect ? 'flag-correct' : 'flag-wrong'}" role="status">
+              <div class="flag-verdict-line" style="color: ${d.lastWasCorrect ? 'var(--green-crypto)' : 'var(--red-loss)'};">
+                ${d.lastWasCorrect
+                  ? `✅ Spot on! It's ${card.answer}.`
+                  : `❌ Tricky one! That was actually ${card.answer}.`}
+              </div>
+              <div class="flag-explain-line">${card.explanation}</div>
+              <button class="btn btn-primary" style="width: 100%;" onclick="nextDetectiveCard()">
+                ${d.currentIndex < d.deck.length - 1 ? 'Next Case ➡️' : '🏁 See Detective Rank'}
+              </button>
+            </div>
+          ` : ''}
+        </section>
+      `;
+    }
+
+    function renderArcade() {
+      syncArcadeDailyDate();
+      const a = state.arcade;
+      const clampedDaily = Math.min(30, a.dailyCoinsCaught);
+      const dailyPct = Math.round((clampedDaily / 30) * 100);
+      const rank = getArcadeRank(a.lastScore);
+
+      return `
+        <section class="card">
+          <div class="arcade-header">
+            <div class="quiz-pill">🕹️ 45s ARCADE • BEST SCORE: ${a.bestScore}</div>
+            <h2 class="arcade-title">Moon <span>Catcher</span></h2>
+          </div>
+
+          <div class="daily-mission-card">
+            <div class="daily-mission-top">
+              <div class="daily-mission-title">
+                <span>🎯 Daily mission:</span>
+                <span>Catch 30 coins today</span>
+              </div>
+              <span id="daily-mission-reward-pill" class="daily-mission-reward ${a.dailyMissionClaimed ? 'claimed' : ''}">
+                ${a.dailyMissionClaimed ? '✅ +30 XP Claimed' : '+30 XP Bonus'}
+              </span>
+            </div>
+            <div class="progress-meta" style="margin-bottom: 5px;">
+              <span id="daily-mission-count">${clampedDaily} / 30 coins</span>
+              <span>${dailyPct}%</span>
+            </div>
+            <div class="progress-track">
+              <div id="daily-mission-fill" class="progress-fill" style="width: ${dailyPct}%;"></div>
+            </div>
+          </div>
+
+          <div class="arcade-stage-wrap">
+            <canvas id="moon-catcher-canvas"></canvas>
+
+            ${a.screen === 'start' ? `
+              <div class="arcade-overlay">
+                <div class="quiz-pill" style="margin-bottom: 8px;">🪐 SOUND-FREE COSMIC ARCADE</div>
+                <h3 style="font-size: 22px; font-weight: 900; margin-bottom: 6px;">Pilot the Purple Planet</h3>
+                <p style="font-size: 13px; color: var(--text-muted); max-width: 300px;">
+                  45 seconds on the clock. Stack consecutive catches for x2, x3 &amp; x5 combo multipliers!
+                </p>
+
+                <div class="arcade-legend-grid">
+                  <div class="arcade-legend-chip">
+                    <span style="font-size: 19px;">🪙</span>
+                    <span style="color: #fbbf24;">Coin +1</span>
+                  </div>
+                  <div class="arcade-legend-chip">
+                    <span style="font-size: 19px;">💎</span>
+                    <span style="color: #e879f9;">Gem +5</span>
+                  </div>
+                  <div class="arcade-legend-chip">
+                    <span style="font-size: 19px;">💣</span>
+                    <span style="color: #ff5c7c;">Bomb -1❤️</span>
+                  </div>
+                </div>
+
+                <button class="btn btn-primary" onclick="startMoonCatcher()">
+                  🚀 Start 45s Round
+                </button>
+              </div>
+            ` : ''}
+
+            ${a.screen === 'gameover' ? `
+              <div class="arcade-overlay">
+                <div class="quiz-pill" style="margin-bottom: 8px;">🏁 ROUND COMPLETE</div>
+                <span class="rank-badge-hero" style="margin-bottom: 8px; padding: 6px 15px; font-size: 14px;">
+                  ${rank.emoji} ${rank.title}
+                </span>
+
+                <div class="arcade-stats-box">
+                  <div class="arcade-stat-cell">
+                    <div class="stat-tile-label">Score</div>
+                    <div class="stat-tile-value" style="color: #14f195;">${a.lastScore}</div>
+                  </div>
+                  <div class="arcade-stat-cell">
+                    <div class="stat-tile-label">Best Score</div>
+                    <div class="stat-tile-value" style="color: #fbbf24;">${a.bestScore}</div>
+                  </div>
+                </div>
+
+                <div style="font-size: 12.5px; font-weight: 800; color: #e9d5ff; margin-bottom: 14px;">
+                  ⚡ Earned +${a.lastXpEarned} XP (score ÷ 5, max 40)
+                </div>
+
+                <div class="hero-actions" style="width: 100%; max-width: 320px;">
+                  <button class="btn btn-primary" style="flex: 1;" onclick="startMoonCatcher()">
+                    🔄 Play again
+                  </button>
+                  <button class="btn btn-x" style="flex: 1;" onclick="shareArcadeScore()">
+                    𝕏 Share score
+                  </button>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="arcade-controls-hint">
+            Controls: Drag with touch/mouse or press ⬅️ ➡️ Arrow Keys
+          </div>
+        </section>
+      `;
+    }
+
+    function render() {
+      cleanupDetectiveWindowListeners();
+      const outlet = document.getElementById('app-view');
+      if (state.activeTab === 'home') {
+        outlet.innerHTML = renderHome();
+      } else if (state.activeTab === 'quiz') {
+        outlet.innerHTML = renderQuiz();
+      } else if (state.activeTab === 'fees') {
+        outlet.innerHTML = renderFeeExplorer();
+      } else if (state.activeTab === 'wallet') {
+        outlet.innerHTML = renderWallet();
+      } else if (state.activeTab === 'detective') {
+        outlet.innerHTML = renderDetective();
+        bindDetectiveSwipe();
+      } else if (state.activeTab === 'arcade') {
+        outlet.innerHTML = renderArcade();
+      }
+      if (state.profileModalOpen) {
+        renderProfileModal();
+      }
+      if (state.tutorialOpen) {
+        renderTutorialModal();
+      }
+    }
+
+    // =========================================================
+    // ANIMATED TWINKLING STARFIELD BACKGROUND (RESPECTS REDUCED MOTION)
+    // =========================================================
+    (function initStarfield() {
+      const canvas = document.getElementById('space-canvas');
+      const ctx = canvas.getContext('2d');
+      let stars = [];
+      let w = 0;
+      let h = 0;
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+        const count = Math.min(140, Math.floor((w * h) / 7500));
+        stars = Array.from({ length: count }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 1.7 + 0.4,
+          alpha: 0.35 + Math.random() * 0.65,
+          speed: (Math.random() * 0.02 + 0.005) * (Math.random() < 0.5 ? 1 : -1),
+          purpleTint: Math.random() < 0.28
+        }));
+        if (prefersReducedMotion()) {
+          paintOnce();
+        }
+      }
+
+      function paintOnce() {
+        ctx.clearRect(0, 0, w, h);
+        for (const s of stars) {
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = s.purpleTint
+            ? `rgba(208, 155, 255, ${s.alpha.toFixed(2)})`
+            : `rgba(255, 255, 255, ${s.alpha.toFixed(2)})`;
+          ctx.fill();
+        }
+      }
+
+      function draw() {
+        if (!prefersReducedMotion()) {
+          for (const s of stars) {
+            s.alpha += s.speed;
+            if (s.alpha >= 1 || s.alpha <= 0.15) s.speed *= -1;
+          }
+        }
+        paintOnce();
+        if (!prefersReducedMotion()) {
+          requestAnimationFrame(draw);
+        }
+      }
+
+      window.addEventListener('resize', resize);
+      if (reducedMotionQuery && reducedMotionQuery.addEventListener) {
+        reducedMotionQuery.addEventListener('change', () => {
+          if (prefersReducedMotion()) {
+            paintOnce();
+          } else {
+            requestAnimationFrame(draw);
+          }
+        });
+      }
+      resize();
+      draw();
+    })();
+
+    // Initial render
+    updateHUD();
+    render();
+  </script>
+</body>
+</html>
